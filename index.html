@@ -265,6 +265,10 @@ function cands(w){
   if(w.endsWith("ied"))add(w.slice(0,-3)+"y");
   if(w.endsWith("ed")){add(w.slice(0,-2));add(w.slice(0,-1));const b=w.slice(0,-2);if(/(.)\1$/.test(b))add(b.slice(0,-1));}
   if(w.endsWith("ing")){const b=w.slice(0,-3);add(b);add(b+"e");if(/(.)\1$/.test(b))add(b.slice(0,-1));}
+  if(w.endsWith("iest"))add(w.slice(0,-4)+"y");
+  if(w.endsWith("ier"))add(w.slice(0,-3)+"y");
+  if(w.endsWith("est")){add(w.slice(0,-2));const b=w.slice(0,-3);if(/(.)\1$/.test(b))add(b.slice(0,-1));}
+  if(w.endsWith("er")){add(w.slice(0,-1));const b=w.slice(0,-2);if(/(.)\1$/.test(b))add(b.slice(0,-1));}
   if(w.endsWith("ily"))add(w.slice(0,-3)+"y");
   if(w.endsWith("ly"))add(w.slice(0,-2));
   if(w.endsWith("er"))add(w.slice(0,-2));
@@ -273,13 +277,54 @@ function cands(w){
 }
 function bankKey(w){for(const c of cands(w))if(BANK[c])return c;return null;}
 function lookup(word,art){
-  const k=bankKey(word); if(k)return {key:k,tr:BANK[k].tr,src:"bank",lv:BANK[k].lv};
   const cs=cands(word);
   const g=(art&&art.glossary)||{};const gl={};for(const x in g)gl[x.toLowerCase()]=g[x];
+  const w0=cs[0];
+  if(BANK[w0])return {key:w0,tr:BANK[w0].tr,src:"bank",lv:BANK[w0].lv};
+  if(gl[w0])return {key:w0,tr:gl[w0],src:"Makale sözlüğü"};
+  if(DICT[w0])return {key:w0,tr:DICT[w0],src:"Sözlük"};
+  if(S.dict[w0])return {key:w0,tr:S.dict[w0],src:"Senin sözlüğün"};
+  const k=bankKey(word); if(k)return {key:k,tr:BANK[k].tr,src:"bank",lv:BANK[k].lv};
   for(const c of cs)if(gl[c])return {key:c,tr:gl[c],src:"Makale sözlüğü"};
   for(const c of cs)if(DICT[c])return {key:c,tr:DICT[c],src:"Sözlük"};
   for(const c of cs)if(S.dict[c])return {key:c,tr:S.dict[c],src:"Senin sözlüğün"};
   return null;
+}
+/* çekim eki analizi: easiest -> en kolay, easier -> daha kolay */
+const trOf=k=>BANK[k]?BANK[k].tr:DICT[k]||null;
+function trPrefix(tr,p){return tr.split("/")[0].split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.startsWith("(")||x.startsWith("-")?x:p+" "+x).join(", ");}
+const FORMNOTE={past:"-ed hâli: geçmiş zaman (-dı) ya da edilgen / sıfat (-mış, -ılmış, -ılan)",ing:"-ing hâli: isim-fiil (-mak, -ma), sıfat-fiil (-an) ya da şimdiki zaman (-ıyor)",adv:"-ly eki: zarf (… şekilde, -ca/-ce)",s:"-s eki: çoğul (-lar/-ler) ya da fiilde 3. tekil şahıs",er:"-er eki: karşılaştırma (daha …) ya da yapan kişi/araç (-cı)",irr:"düzensiz çekim"};
+function formOf(word,key){
+  const w=String(word).toLowerCase().replace(/’/g,"'").replace(/^['-]+|['-]+$/g,"").replace(/'s$/,"");
+  if(w==="best"||w==="worst")return {kind:"sup",base:w==="best"?"good":"bad"};
+  if(w==="better"||w==="worse")return {kind:"comp",base:w==="better"?"good":"bad"};
+  if(!key)return null;
+  if(w===key){
+    /* sözlükte çekimli hâl kökün anlamıyla kayıtlıysa (easiest=kolay) üstünlük/karşılaştırma say */
+    const t=trOf(w);if(!t)return null;
+    const sub=(sfx)=>{const r=[];if(!w.endsWith(sfx))return r;const b=w.slice(0,-sfx.length);r.push(b,b+"e".slice(0,0));if(w.endsWith("i"+sfx))r.push(w.slice(0,-sfx.length-1)+"y");if(/(.)\1$/.test(b))r.push(b.slice(0,-1));if(sfx.startsWith("e"))r.push(w.slice(0,-sfx.length+1));return r;};
+    for(const b of sub("est"))if(b&&b!==w&&trOf(b)===t)return {kind:"sup",base:b};
+    for(const b of sub("er"))if(b&&b!==w&&trOf(b)===t)return {kind:"comp",base:b};
+    return null;
+  }
+  if(/est$/.test(w))return {kind:"sup",base:key};
+  if(/ier$/.test(w)&&key.endsWith("y"))return {kind:"comp",base:key};
+  if(/er$/.test(w))return {kind:"er",base:key};
+  if(/ed$/.test(w))return {kind:"past",base:key};
+  if(/ing$/.test(w))return {kind:"ing",base:key};
+  if(/ly$/.test(w))return {kind:"adv",base:key};
+  if(/s$/.test(w))return {kind:"s",base:key};
+  if(IRREG[w])return {kind:"irr",base:key};
+  return null;
+}
+/* bir kelime için gösterilecek anlam */
+function gloss(word,res){
+  if(!res)return null;
+  const fm=formOf(word,res.key);let tr=res.tr,note="",label="";
+  if(fm&&fm.kind==="sup"){tr=trPrefix(res.tr,"en");label="en üstünlük (-est)";}
+  else if(fm&&fm.kind==="comp"){tr=trPrefix(res.tr,"daha");label="karşılaştırma (-er)";}
+  else if(fm){note=FORMNOTE[fm.kind]||"";}
+  return {fm,tr,note,label,base:fm?fm.base:res.key};
 }
 const status=k=>S.words[k]||"new";
 function setStatus(k,st){if(!BANK[k])return;if(st==="new")delete S.words[k];else S.words[k]=st;save();renderStat();}
@@ -364,10 +409,12 @@ function hidePop(){pop.hidden=true;pop.classList.remove("top");if(popEl)popEl.cl
 function showPop(el){
   if(popEl)popEl.classList.remove("on");popEl=el;el.classList.add("on");
   const word=el.dataset.k||el.dataset.w;
-  const res=el.dataset.k&&BANK[el.dataset.k]?{key:el.dataset.k,tr:BANK[el.dataset.k].tr,src:"bank",lv:BANK[el.dataset.k].lv}:lookup(word,current);
-  const shown=res&&res.src==="bank"?res.key:word;
+  const res=el.dataset.w?lookup(el.dataset.w,current):(el.dataset.k&&BANK[el.dataset.k]?{key:el.dataset.k,tr:BANK[el.dataset.k].tr,src:"bank",lv:BANK[el.dataset.k].lv}:null);
+  const G=el.dataset.w?gloss(el.dataset.w,res):null;
+  const shown=G&&G.fm?el.dataset.w.toLowerCase():res&&res.src==="bank"?res.key:word;
   let h=`<button class="x" aria-label="Kapat" data-close>×</button><div class="pw">${esc(shown)}</div>`;
-  if(res){h+=`<div class="pt">${esc(res.tr)}</div>`;
+  if(res){h+=`<div class="pt">${esc(G?G.tr:res.tr)}</div>`;
+    if(G&&G.fm)h+=`<button class="btn small" data-det>Ayrıntı ▾</button><div class="det" hidden><div class="pl" style="text-transform:none;margin-top:6px">kök: <b>${esc(G.base)}</b> = ${esc(trOf(G.base)||res.tr)}${G.label?" · "+esc(G.label):""}</div>${G.note?`<div class="hint" style="margin:2px 0 6px">${esc(G.note)}</div>`:""}</div>`;
     if(res.src==="bank"){const st=status(res.key);h+=`<div class="pl">YÖKDİL listesi · Seviye ${res.lv} · ${st==="known"?"biliyorsun":st==="learning"?"öğreniyorsun":"yeni"}</div><div class="acts"><button class="btn small" data-set="learning" data-key="${esc(res.key)}">Öğreniyorum</button><button class="btn small" data-set="known" data-key="${esc(res.key)}">Biliyorum</button></div>`;}
     else h+=`<div class="pl">${esc(res.src)}</div>`;
   }else{h+=`<div class="pt">Bu kelime çevrimdışı sözlükte yok.</div><div class="row"><input id="mytr" placeholder="Anlamını yaz, kaydet" style="flex:1;min-width:140px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)"><button class="btn small" data-savetr="${esc(word.toLowerCase())}">Kaydet</button></div>`;}
@@ -395,8 +442,10 @@ function showSel(c,a,b){
   paintSel(c,a,b);sel={c,ck:c.dataset.ck,a,b};
   const text=selText(c,a,b);const ws=spansIn(c,a,b);const saved=findSaved(sel.ck,a,b);
   const seen=new Set(),gl=[];
-  for(const w of ws){const word=w.dataset.k||w.dataset.w;const r=w.dataset.k&&BANK[w.dataset.k]?{key:w.dataset.k,tr:BANK[w.dataset.k].tr}:lookup(word,current);
-    if(!r||seen.has(r.key))continue;seen.add(r.key);gl.push(`<span><b>${esc(r.key)}</b> <i>${esc(r.tr)}</i></span>`);}
+  for(const w of ws){let r,head,tr;
+    if(w.dataset.w){r=lookup(w.dataset.w,current);if(!r)continue;const G=gloss(w.dataset.w,r);head=G.fm&&(G.fm.kind==="sup"||G.fm.kind==="comp")?w.dataset.w.toLowerCase():r.key;tr=G.tr;}
+    else{r=BANK[w.dataset.k]?{key:w.dataset.k,tr:BANK[w.dataset.k].tr}:null;if(!r)continue;head=r.key;tr=r.tr;}
+    if(seen.has(head))continue;seen.add(head);gl.push(`<span><b>${esc(head)}</b> <i>${esc(tr)}</i></span>`);}
   const [fa,fb]=sentenceRange(c,a,b);const whole=fa===a&&fb===b;
   let h=`<button class="x" aria-label="Kapat" data-close>×</button><div class="pl">Seçilen ${ws.length===1?"kelime":"cümle"} · ${ws.length} kelime${saved?" · kayıtlı":""}</div><div class="ps" lang="en">${esc(text)}</div>`;
   if(gl.length)h+=`<div class="pl">Bilinen kelimeler</div><div class="gl">${gl.slice(0,30).join("")}</div>`;
@@ -505,6 +554,7 @@ document.addEventListener("click",e=>{
   if(Date.now()<suppressUntil&&!e.target.closest("#pop"))return;
   const w=e.target.closest(".w");if(w){showPop(w);return;}
   if(e.target.closest("[data-close]")){hidePop();return;}
+  const dt=e.target.closest("[data-det]");if(dt){const d=pop.querySelector(".det");d.hidden=!d.hidden;dt.textContent=d.hidden?"Ayrıntı ▾":"Ayrıntı ▴";return;}
   if(e.target.closest("[data-sentof]")&&popEl){const c=popEl.closest("[data-ck]");const i=+popEl.dataset.i;const [a,b]=sentenceRange(c,i,i);showSel(c,a,b);return;}
   if(e.target.closest("[data-fullsent]")&&sel){const [a,b]=sentenceRange(sel.c,sel.a,sel.b);showSel(sel.c,a,b);return;}
   if(e.target.closest("[data-savesent]")){saveSel();return;}
