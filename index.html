@@ -624,6 +624,7 @@ function renderProg(){
       if(!nl)h.push(`<div class="empty">Bu haftanın dersleri Claude ile çalıştıkça buraya eklenecek.</div>`);
       h.push(`<div class="row"><button class="btn small${isDone?" primary":""}" data-wkdone="${w.n}">${isDone?"Hafta bitti ✓":"Haftayı bitirdim"}</button></div></div>`);}
     h.push(`</div>`);}
+  h.push(`<p class="hint" style="text-align:center;margin:6px 0 0">Uygulama sürümü: ${esc(P.version||"-")} · ${P.weeks.reduce((a,w)=>a+testsOf(w).reduce((x,t)=>x+t.questions.length,0),0)} soru yüklü</p>`);
   if(P.daily&&P.daily.length)h.push(`<div class="panel"><h3>Günlük plan (4 saat)</h3><table class="dtable">${P.daily.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b><br><span class="hint" style="margin:0">${esc(r[2])}</span></td></tr>`).join("")}</table></div>`);
   el.innerHTML=h.join("");renderInkbar();
 }
@@ -895,7 +896,10 @@ applyTheme();
 renderStat();renderNet();
 openArticle(byId(S.lastId)||levelArticles(S.level).find(a=>!S.readIds[a.id])||DATA.articles[0],false);
 switchTab("prog");
-if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload();}});
+  navigator.serviceWorker.register("sw.js").then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{});});}).catch(()=>{});}
 </script>
 </body>
 </html>
