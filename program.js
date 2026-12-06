@@ -21,26 +21,26 @@ weeks:[
 <h4>1) Present Simple (Geniş Zaman)</h4>
 <p><b>Ne zaman:</b> Genel doğrular, bilimsel gerçekler, alışkanlıklar. Bilimsel metinlerde en çok kullanılan zaman budur; YÖKDİL'de sürekli karşına çıkar.</p>
 <ul>
-<li>I / you / we / they → <b>collect</b></li>
-<li>he / she / it → <b>collects</b> (fiile <b>-s</b> gelir)</li>
-<li>Olumsuz: <b>don't / doesn't</b> + fiil</li>
-<li>Soru: <b>Do / Does</b> + özne + fiil</li>
+<li><span lang="en">I / you / we / they</span> → <b lang="en">collect</b></li>
+<li><span lang="en">he / she / it</span> → <b lang="en">collects</b> (fiile <b>-s</b> gelir)</li>
+<li>Olumsuz: <b lang="en">don't / doesn't</b> + fiil</li>
+<li>Soru: <b lang="en">Do / Does</b> + özne + fiil</li>
 </ul>
-<p class="ex" lang="en"><i>Bees <b>produce</b> honey.</i> — Arılar bal üretir.<br><i>The liver <b>filters</b> the blood.</i> — Karaciğer kanı süzer.</p>
-<p><b>Sinyal kelimeler:</b> always, usually, often, generally, every day, in general, mainly</p>
+<p class="ex"><i lang="en">Bees <b>produce</b> honey.</i> — Arılar bal üretir.<br><i lang="en">The liver <b>filters</b> the blood.</i> — Karaciğer kanı süzer.</p>
+<p><b>Sinyal kelimeler:</b> <span lang="en">always, usually, often, generally, every day, in general, mainly</span></p>
 
 <h4>2) Present Continuous (Şimdiki Zaman)</h4>
 <p><b>Ne zaman:</b> Şu an olanlar, bu dönem süren işler ve <b>değişen eğilimler</b>. Sağlık metinlerinde en sık bu son anlamda geçer.</p>
-<p><b>Yapı:</b> am / is / are + fiil<b>-ing</b></p>
-<p class="ex" lang="en"><i>Antibiotic resistance <b>is increasing</b> worldwide.</i> — Antibiyotik direnci dünya genelinde artmaktadır.</p>
-<p><b>Sinyal kelimeler:</b> now, currently, at present, at the moment, these days, nowadays, increasingly</p>
+<p><b>Yapı:</b> <span lang="en">am / is / are</span> + fiil<b>-ing</b></p>
+<p class="ex"><i lang="en">Antibiotic resistance <b>is increasing</b> worldwide.</i> — Antibiyotik direnci dünya genelinde artmaktadır.</p>
+<p><b>Sinyal kelimeler:</b> <span lang="en">now, currently, at present, at the moment, these days, nowadays, increasingly</span></p>
 
 <h4>3) ⚠️ Tuzak: Durum fiilleri (stative verbs)</h4>
-<p>Bu fiiller <b>-ing almaz</b>; "şu an" anlamında bile geniş zamanda kalır:<br><b>contain, consist of, know, believe, need, seem, depend on, belong</b></p>
-<p class="ex" lang="en">✅ <i>Honey <b>contains</b> sugars.</i> &nbsp; ❌ <i>Honey is containing sugars.</i></p>
+<p>Bu fiiller <b>-ing almaz</b>; "şu an" anlamında bile geniş zamanda kalır:<br><b lang="en">contain, consist of, know, believe, need, seem, depend on, belong</b></p>
+<p class="ex">✅ <i lang="en">Honey <b>contains</b> sugars.</i> &nbsp; ❌ <i lang="en">Honey is containing sugars.</i></p>
 
 <h4>💡 YÖKDİL taktiği</h4>
-<p>Dilbilgisi sorusunda önce boşluğun çevresindeki <b>zaman zarfını</b> bul (currently, generally, these days…); çoğu zaman cevabı o söyler. Sonra öznenin <b>tekil mi çoğul mu</b> olduğuna bak (is/are, -s). Dikkat: <i>the number of …</i> her zaman tekil fiil alır.</p>
+<p>Dilbilgisi sorusunda önce boşluğun çevresindeki <b>zaman zarfını</b> bul (<span lang="en">currently, generally, these days</span>…); çoğu zaman cevabı o söyler. Sonra öznenin <b>tekil mi çoğul mu</b> olduğuna bak (<span lang="en">is/are</span>, -s). Dikkat: <i lang="en">the number of …</i> her zaman tekil fiil alır.</p>
 `,
     tests:[
      {id:"h1t1",title:"Test 1 · Present Simple / Continuous (15 soru)",questions:[
