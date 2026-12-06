@@ -61,6 +61,9 @@ nav.tabs button[aria-selected="true"]{color:var(--scrub);background:var(--scrub-
 .btn{font:600 .92rem var(--f-ui);border-radius:9px;padding:10px 14px;cursor:pointer;border:1px solid var(--line);background:var(--sheet);color:var(--ink);text-decoration:none;display:inline-block}
 .btn.primary{background:var(--scrub);border-color:var(--scrub);color:var(--sheet)}
 .btn.small{padding:6px 10px;font-size:.82rem}
+.mt{margin:10px 0 4px;padding:10px 12px;border-radius:9px;background:var(--scrub-soft);color:var(--ink);font-size:.98rem;line-height:1.5}
+.mt .src{display:block;margin-top:4px;font-size:.72rem;color:var(--muted)}
+.mt.err{background:none;border:1px dashed var(--line);color:var(--muted)}
 .btn:disabled{opacity:.5}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -243,11 +246,30 @@ const TOTAL=Object.keys(BANK).length;
 const PHRASES=Object.keys(BANK).filter(k=>k.includes(" ")).sort((a,b)=>b.split(" ").length-a.split(" ").length);
 const DICT=DATA.dict;
 
+/* ---- makine çevirisi (internet; sonuç kaydedilir, sonra internetsiz de görünür) ---- */
+async function getJSON(u){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(t);}}
+async function machineTr(text){
+  text=text.replace(/\s+/g," ").trim();if(!text)return null;
+  if(!S.tc)S.tc={};if(S.tc[text])return S.tc[text];
+  if(!navigator.onLine)throw new Error("offline");
+  let out=null,src="";
+  try{const d=await getJSON("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q="+encodeURIComponent(text));
+    out=(d&&d[0]||[]).map(x=>x&&x[0]||"").join("").trim();src="Google";}catch(e){}
+  if(!out){try{const d=await getJSON("https://api.mymemory.translated.net/get?langpair=en|tr&q="+encodeURIComponent(text.slice(0,480)));
+    out=(d&&d.responseData&&d.responseData.translatedText||"").trim();src="MyMemory";}catch(e){}}
+  if(!out)throw new Error("fail");
+  const r={tr:out,src};S.tc[text]=r;const ks=Object.keys(S.tc);if(ks.length>400)for(const k of ks.slice(0,ks.length-400))delete S.tc[k];save();return r;}
+async function showMT(el,text){
+  el.hidden=false;el.className="mt";el.textContent="Çevriliyor…";
+  try{const r=await machineTr(text);el.innerHTML=`${esc(r.tr)}<span class="src">Makine çevirisi (${esc(r.src)}) — kendi çevirinle karşılaştır</span>`;}
+  catch(e){el.className="mt err";el.innerHTML=e.message==="offline"?"Bu cümlenin çevirisi daha önce alınmamış; çevirmek için internet gerekiyor.":`Çeviri alınamadı. <a href="https://translate.google.com/?sl=en&tl=tr&text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Google Çeviri'de aç</a>`;}}
+
 /* ---- durum ---- */
 const KEY="yk-app-v1";
-const S={theme:null,level:1,words:{},readIds:{},scores:{},imported:{},dict:{},sents:[],lastId:null,tab:"read",wLv:1,wSt:"all"};
+const S={theme:null,level:1,words:{},readIds:{},scores:{},imported:{},dict:{},sents:[],lastId:null,tab:"read",wLv:1,wSt:"all",tc:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)Object.assign(S,d,{tab:"read"});}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({theme:S.theme,level:S.level,words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,lastId:S.lastId,wLv:S.wLv}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({theme:S.theme,level:S.level,words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,lastId:S.lastId,wLv:S.wLv,tc:S.tc}));}catch(e){}}
 if(!Array.isArray(S.sents))S.sents=[];
 let current=null;
 
@@ -372,7 +394,7 @@ function openArticle(a,scroll){
   const h=[];
   h.push(`<article class="sheet" lang="en"><div class="meta"><span class="lv" lang="tr">Seviye ${a.lv} · ${esc(L.name)}</span><span>${esc(a.topic||"")}</span><span>${a.paragraphs.join(" ").split(/\s+/).length} kelime</span>${S.imported[a.id]?"<span>eklenen</span>":""}</div>`);
   h.push(`<h2 data-ck="t">${tokenize(a.title,ts)}</h2><p class="howto" lang="tr">Sarı kelimeler bu makalenin hedef kelimeleri. Kelimeye dokununca Türkçesi çıkar. Kalemle kelimelerin üzerinden çizerek cümle seçebilirsin; parmakla bir kelimeye dokunup <b>Cümleyi seç</b> de diyebilirsin.</p>`);
-  a.paragraphs.forEach((p,i)=>{h.push(`<div class="para"><p data-ck="p${i}">${tokenize(p,ts)}</p><a class="tr-btn" lang="tr" data-gt="${i}" href="#">Paragrafı Google Çeviri'de aç (internet)</a></div>`);});
+  a.paragraphs.forEach((p,i)=>{h.push(`<div class="para"><p data-ck="p${i}">${tokenize(p,ts)}</p><a class="tr-btn" lang="tr" data-gt="${i}" href="#">Paragrafı çevir</a><div class="mt" data-gto="${i}" hidden></div></div>`);});
   h.push(`<section class="block" lang="tr"><h3>Hedef kelimeler</h3><div class="targets">${[...ts].map(chip).join("")||'<span class="empty">Bu makalede liste kelimesi yok.</span>'}</div></section>`);
   if(a.questions&&a.questions.length){
     h.push(`<section class="block"><h3 lang="tr">YÖKDİL tarzı sorular</h3>`);
@@ -453,8 +475,8 @@ function showSel(c,a,b){
   h+=`<div class="acts"><button class="btn small primary" data-savesent>${saved?"Güncelle":"Cümlelerime kaydet"}</button>`;
   if(!whole)h+=`<button class="btn small" data-fullsent>Tüm cümleyi seç</button>`;
   if(saved)h+=`<button class="btn small" data-delsent="${saved.id}">Kaydı sil</button>`;
-  if(navigator.onLine)h+=`<a class="btn small" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=tr&text=${encodeURIComponent(text)}">Google Çeviri</a>`;
-  h+=`</div>`;
+  h+=`<button class="btn small" data-mt>Çeviriyi göster</button>`;
+  h+=`</div><div id="mtout" class="mt" hidden></div>`;
   pop.innerHTML=h;pop.classList.add("top");pop.hidden=false;
   sel={c,ck:c.dataset.ck,a,b};
   const pb=pop.getBoundingClientRect().bottom,ft=ws[0].getBoundingClientRect().top;
@@ -558,6 +580,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-sentof]")&&popEl){const c=popEl.closest("[data-ck]");const i=+popEl.dataset.i;const [a,b]=sentenceRange(c,i,i);showSel(c,a,b);return;}
   if(e.target.closest("[data-fullsent]")&&sel){const [a,b]=sentenceRange(sel.c,sel.a,sel.b);showSel(sel.c,a,b);return;}
   if(e.target.closest("[data-savesent]")){saveSel();return;}
+  if(e.target.closest("[data-mt]")){if(sel)showMT($("#mtout"),selText(sel.c,sel.a,sel.b));return;}
   const ds=e.target.closest("[data-delsent]");if(ds){if(!confirm("Bu cümle kaydını sileyim mi?"))return;delSent(ds.dataset.delsent);hidePop();if(S.tab==="sents")renderSents();return;}
   const es=e.target.closest("[data-editsent]");if(es){const box=es.closest(".sitem");const ta=box.querySelector("textarea");
     if(ta.hidden){ta.hidden=false;ta.focus();es.textContent="Kaydet";}else{const s=S.sents.find(x=>x.id===es.dataset.editsent);if(s){s.tr=ta.value.trim();save();}renderSents();}return;}
@@ -569,7 +592,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="themebtn"){cycleTheme();return;}
   const tab=e.target.closest("nav.tabs button");if(tab){switchTab(tab.dataset.tab);return;}
   const lv=e.target.closest("[data-lv]");if(lv){S.level=+lv.dataset.lv;save();const list=levelArticles(S.level);openArticle(list.find(a=>!S.readIds[a.id])||list[0]);return;}
-  const gt=e.target.closest("[data-gt]");if(gt){e.preventDefault();if(!navigator.onLine){alert("Çeviri için internet gerekiyor.");return;}window.open("https://translate.google.com/?sl=en&tl=tr&text="+encodeURIComponent(current.paragraphs[+gt.dataset.gt]),"_blank","noopener");return;}
+  const gt=e.target.closest("[data-gt]");if(gt){e.preventDefault();const o=document.querySelector(`[data-gto="${gt.dataset.gt}"]`);if(o&&!o.hidden&&o.className==="mt"){o.hidden=true;return;}showMT(o,current.paragraphs[+gt.dataset.gt]);return;}
   const kn=e.target.closest("[data-know]");if(kn){const k=kn.dataset.know;setStatus(k,status(k)==="known"?"learning":"known");refreshChips();refreshMarks();renderHint();return;}
   const op=e.target.closest(".opt");if(op&&!op.disabled){const qi=+op.dataset.q,oi=+op.dataset.o;const q=current.questions[qi];const box=document.getElementById("q-"+qi);
     box.querySelectorAll(".opt").forEach((b,bi)=>{b.disabled=true;if(bi===q.answer)b.classList.add("right");else if(bi===oi)b.classList.add("wrong");});
