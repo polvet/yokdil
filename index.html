@@ -153,6 +153,36 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .sitem .trx{margin:6px 0;color:var(--ink)}
 .sitem .trx.no{color:var(--muted);font-style:italic}
 .sitem .src{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+/* ---- program ---- */
+.phead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.pbox{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pbox .big{font-family:var(--f-read);font-size:1.6rem;font-weight:600;color:var(--scrub);line-height:1.1}
+.pbox .lbl{font-size:.78rem;color:var(--muted)}
+.wk{background:var(--sheet);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.wk.now{border-color:var(--scrub);box-shadow:inset 0 0 0 1px var(--scrub)}
+.wk.done{opacity:.8}
+.wkh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:12px 14px;cursor:pointer}
+.wkh .wn{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.wkh .wt{font-weight:600;margin-top:2px}
+.wkh .wv{font-size:.82rem;color:var(--muted);margin-top:2px}
+.wkh .wr{text-align:right;white-space:nowrap;font-size:.78rem;color:var(--muted)}
+.tag{display:inline-block;font:600 .68rem var(--f-ui);border-radius:999px;padding:2px 8px;background:var(--scrub-soft);color:var(--scrub);margin-left:6px;vertical-align:1px}
+.tag.d{background:var(--ok-soft);color:var(--ok)}
+.wkb{border-top:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.litem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.litem .tt{font-weight:600}
+.litem .s2{font-size:.78rem;color:var(--muted)}
+.lesson{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,4vw,32px);margin-top:10px}
+.lesson h2{font-family:var(--f-read);font-weight:600;font-size:1.45rem;margin:4px 0 10px}
+.lesson h4{font-family:var(--f-read);font-size:1.15rem;margin:20px 0 6px;color:var(--scrub)}
+.lesson p,.lesson li{font-size:1.02rem;line-height:1.6}
+.lesson .ex{background:var(--paper);border-left:3px solid var(--scrub);padding:8px 12px;border-radius:6px;font-family:var(--f-read);font-size:1.08rem}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.dtable{width:100%;border-collapse:collapse;font-size:.9rem}
+.dtable td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.dtable td:first-child{font-family:var(--f-mono);white-space:nowrap;color:var(--scrub)}
+.back{background:none;border:0;color:var(--scrub);font:600 .9rem var(--f-ui);cursor:pointer;padding:6px 0}
 </style>
 </head>
 <body>
@@ -161,6 +191,10 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
     <h1>YÖKDİL <em>Okuma Odası</em></h1>
     <div class="row"><span class="stat" id="stat"></span><span class="net" id="net"></span><button class="themebtn" id="themebtn" aria-label="Temayı değiştir"></button></div>
   </header>
+
+  <section id="v-prog" hidden>
+    <div id="prog"></div>
+  </section>
 
   <section id="v-read">
     <div class="lvchips" id="lvchips"></div>
@@ -220,6 +254,7 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 </div>
 
 <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="prog" aria-selected="false">Program</button>
   <button role="tab" data-tab="read" aria-selected="true">Oku</button>
   <button role="tab" data-tab="list" aria-selected="false">Makaleler</button>
   <button role="tab" data-tab="words" aria-selected="false">Kelimeler</button>
@@ -229,6 +264,7 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 <div id="pop" hidden role="dialog" aria-label="Kelime anlamı"></div>
 
 <script src="data.js"></script>
+<script src="program.js"></script>
 <script>
 "use strict";
 const DATA=window.YK_DATA;
@@ -267,10 +303,12 @@ async function showMT(el,text){
 
 /* ---- durum ---- */
 const KEY="yk-app-v1";
-const S={theme:null,level:1,words:{},readIds:{},scores:{},imported:{},dict:{},sents:[],lastId:null,tab:"read",wLv:1,wSt:"all",tc:{}};
+const S={theme:null,level:1,words:{},readIds:{},scores:{},imported:{},dict:{},sents:[],lastId:null,tab:"read",wLv:1,wSt:"all",tc:{},prog:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)Object.assign(S,d,{tab:"read"});}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({theme:S.theme,level:S.level,words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,lastId:S.lastId,wLv:S.wLv,tc:S.tc}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({theme:S.theme,level:S.level,words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,lastId:S.lastId,wLv:S.wLv,tc:S.tc,prog:S.prog}));}catch(e){}}
 if(!Array.isArray(S.sents))S.sents=[];
+if(!S.prog||typeof S.prog!=="object")S.prog={};
+for(const k of ["lessons","tests","weeks"])if(!S.prog[k]||typeof S.prog[k]!=="object")S.prog[k]={};
 let current=null;
 
 /* ---- yardımcılar ---- */
@@ -519,6 +557,84 @@ function endDrag(){const d=drag;drag=null;if(!d)return;
 document.addEventListener("pointerup",endDrag);
 document.addEventListener("pointercancel",()=>{if(drag&&drag.moved&&drag.a!==null)endDrag();else{drag=null;}});
 
+/* ---- program (12 haftalık plan, dersler, testler) ---- */
+const P=window.YK_PROG||{weeks:[],daily:[]};
+if(!S.prog.solvedW||typeof S.prog.solvedW!=="object")S.prog.solvedW={};
+let progLesson=null,progRun=null;
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function curWeek(){const t=todayStr();if(!P.weeks.length)return null;if(t<P.weeks[0].start)return P.weeks[0];
+  return P.weeks.find(w=>t>=w.start&&t<=w.end)||P.weeks[P.weeks.length-1];}
+function daysLeft(){return Math.max(0,Math.round((new Date(P.exam+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/864e5));}
+function findLesson(id){for(const w of P.weeks)for(const l of w.lessons||[])if(l.id===id)return {w,l};return null;}
+function findTest(id){for(const w of P.weeks)for(const l of w.lessons||[])for(const t of l.tests||[])if(t.id===id)return {w,l,t};return null;}
+function testsOf(w){const r=[];for(const l of w.lessons||[])for(const t of l.tests||[])r.push(t);return r;}
+function nextStep(){for(const w of P.weeks)for(const l of w.lessons||[]){if(!S.prog.lessons[l.id])return {kind:"lesson",l};
+    for(const t of l.tests||[]){const r=S.prog.tests[t.id];if(!r||r.t<t.questions.length)return {kind:"test",l,t};}}return null;}
+function renderProg(){
+  const el=$("#prog");
+  if(progRun){renderPTest(el);return;}
+  if(progLesson){renderLesson(el);return;}
+  const cw=curWeek();const doneW=Object.keys(S.prog.weeks).length;
+  const solved=Object.values(S.prog.solvedW).reduce((a,b)=>a+b,0);const target=P.weeks.reduce((a,w)=>a+(w.target||0),0);
+  const nx=nextStep();
+  const h=[];
+  h.push(`<div class="phead"><div class="pbox"><div class="big">${daysLeft()}</div><div class="lbl">gün kaldı · ${esc(P.examName||"")}</div></div>
+    <div class="pbox"><div class="big">Hafta ${cw?cw.n:"-"}</div><div class="lbl">${cw?esc(cw.label)+" · "+esc(cw.stage):""}</div></div>
+    <div class="pbox"><div class="big">${solved}</div><div class="lbl">çözülen soru · hedef ${target}</div><div class="pbar"><i style="width:${Math.min(100,solved/Math.max(1,target)*100)}%"></i></div></div>
+    <div class="pbox"><div class="big">${doneW}/${P.weeks.length}</div><div class="lbl">hafta tamamlandı · hedef ${P.goal||70} puan</div></div></div>`);
+  if(nx)h.push(`<div class="row" style="margin-bottom:14px"><button class="btn primary" data-continue>Kaldığın yerden devam →</button><span class="hint" style="margin:0">${nx.kind==="lesson"?"Sıradaki: "+esc(nx.l.title):"Sıradaki: "+esc(nx.t.title)}</span></div>`);
+  else h.push(`<p class="hint" style="margin:0 0 14px">Eklenen tüm dersleri ve testleri bitirdin. Sıradaki dersler Claude ile çalıştıkça buraya eklenecek.</p>`);
+  const open=S.prog.openWk||(cw&&cw.n);
+  for(const w of P.weeks){const isNow=cw&&w.n===cw.n;const isDone=!!S.prog.weeks[w.n];const sv=S.prog.solvedW[w.n]||0;const nl=(w.lessons||[]).length;
+    h.push(`<div class="wk${isNow?" now":""}${isDone?" done":""}"><button class="wkh" data-wk="${w.n}"><div><div class="wn">Hafta ${w.n} · ${esc(w.label)}${isNow?'<span class="tag">bu hafta</span>':""}${isDone?'<span class="tag d">bitti ✓</span>':""}</div><div class="wt">${esc(w.title)}</div><div class="wv">Kelime: ${esc(w.vocab)}</div></div><div class="wr">${sv}/${w.target} soru<br>${nl} ders</div></button>`);
+    if(open===w.n){h.push(`<div class="wkb">`);
+      if(w.note)h.push(`<div class="hint" style="margin:0">📌 ${esc(w.note)}</div>`);
+      h.push(`<div class="pbar"><i style="width:${Math.min(100,sv/Math.max(1,w.target)*100)}%"></i></div>`);
+      for(const l of w.lessons||[]){const ld=!!S.prog.lessons[l.id];
+        h.push(`<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">📘 ${esc(l.title)}</div><div class="s2">${(l.tests||[]).length} test · ${(l.words||[]).length} kelime</div></div><span class="badge">${ld?"Okundu ✓":""}</span></button>`);
+        for(const t of l.tests||[]){const r=S.prog.tests[t.id];
+          h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">✏️ ${esc(t.title)}</div><div class="s2">${t.questions.length} soru</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}}
+      if(!nl)h.push(`<div class="empty">Bu haftanın dersleri Claude ile çalıştıkça buraya eklenecek.</div>`);
+      h.push(`<div class="row"><button class="btn small${isDone?" primary":""}" data-wkdone="${w.n}">${isDone?"Hafta bitti ✓":"Haftayı bitirdim"}</button></div></div>`);}
+    h.push(`</div>`);}
+  if(P.daily&&P.daily.length)h.push(`<div class="panel"><h3>Günlük plan (4 saat)</h3><table class="dtable">${P.daily.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b><br><span class="hint" style="margin:0">${esc(r[2])}</span></td></tr>`).join("")}</table></div>`);
+  el.innerHTML=h.join("");
+}
+function renderLesson(el){
+  const f=findLesson(progLesson);if(!f){progLesson=null;renderProg();return;}
+  const {w,l}=f;const ld=!!S.prog.lessons[l.id];const ws=(l.words||[]).filter(k=>BANK[k]);
+  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><div class="meta"><span class="lv">Hafta ${w.n} · ${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
+  if(ws.length)h.push(`<section class="block"><h3>Günün kelimeleri</h3><div class="targets">${ws.map(chip).join("")}</div></section>`);
+  if((l.tests||[]).length){h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
+    for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">✏️ ${esc(t.title)}</div><div class="s2">${t.questions.length} soru</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
+    h.push(`</div></section>`);}
+  h.push(`<div class="done-row"><button class="btn primary" data-ldone="${esc(l.id)}">${ld?"Ders okundu ✓":"Dersi okudum"}</button>${(l.tests||[]).length?`<button class="btn" data-ptest="${esc(l.tests[0].id)}">Teste başla →</button>`:""}</div></div>`);
+  el.innerHTML=h.join("");
+}
+function startTest(id,onlyWrong){const f=findTest(id);if(!f)return;const r=S.prog.tests[id];
+  let idx=f.t.questions.map((_,i)=>i);if(onlyWrong&&r&&Array.isArray(r.wrong)&&r.wrong.length)idx=r.wrong.slice();
+  progRun={id,idx,ans:{},retry:!!onlyWrong};renderProg();window.scrollTo(0,0);}
+function renderPTest(el){
+  const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
+  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">Hafta ${w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>`];
+  progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
+    h.push(`<div class="q"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt" lang="en">${n+1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
+      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span><span>${esc(o)}</span></button>`;}).join("")}</div>${a!==undefined?`<div class="explain">${a===q.answer?"Doğru. ":"Yanlış; doğru cevap "+"ABCDE"[q.answer]+". "}${esc(q.explain||"")}</div>`:""}</div>`);});
+  const n=Object.keys(progRun.ans).length;
+  if(n===progRun.idx.length){const r=S.prog.tests[t.id]||{};const c=progRun.idx.filter(i=>progRun.ans[i]===t.questions[i].answer).length;
+    h.push(`<p class="score">Sonuç: ${progRun.idx.length} sorudan ${c} doğru.${progRun.retry?"":` (%${Math.round(c/progRun.idx.length*100)})`}</p><div class="done-row">${r.wrong&&r.wrong.length?`<button class="btn primary" data-pretry="${esc(t.id)}">Yanlışları tekrar çöz (${r.wrong.length})</button>`:""}<button class="btn" data-prestart="${esc(t.id)}">Baştan çöz</button><button class="btn" data-pback>Programa dön</button></div>`);}
+  h.push(`</div>`);el.innerHTML=h.join("");
+}
+function answerPT(qi,oi){
+  if(!progRun||progRun.ans[qi]!==undefined)return;const f=findTest(progRun.id);if(!f)return;
+  progRun.ans[qi]=oi;S.prog.solvedW[f.w.n]=(S.prog.solvedW[f.w.n]||0)+1;
+  if(Object.keys(progRun.ans).length===progRun.idx.length){const t=f.t;const wrongNow=progRun.idx.filter(i=>progRun.ans[i]!==t.questions[i].answer);
+    const prev=S.prog.tests[t.id]||{};
+    if(progRun.retry){prev.wrong=wrongNow;prev.at=Date.now();S.prog.tests[t.id]=prev;}
+    else{const c=progRun.idx.length-wrongNow.length;S.prog.tests[t.id]={c,t:progRun.idx.length,wrong:wrongNow,at:Date.now(),best:Math.max(c,prev.best||0)};}}
+  save();const y=window.scrollY;renderProg();window.scrollTo(0,y);
+}
+
 /* ---- görünümler ---- */
 function counts(lv){const ks=lv?BYLEVEL[lv]:Object.keys(BANK);let k=0,l=0;for(const x of ks){if(S.words[x]==="known")k++;else if(S.words[x]==="learning")l++;}return {k,l,t:ks.length};}
 function renderStat(){const c=counts();const r=Object.keys(S.readIds).length;$("#stat").textContent=`${r} makale okundu · ${c.k}/${c.t} kelime biliyorsun`;}
@@ -540,7 +656,8 @@ function renderWords(){
   $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
 function switchTab(t){S.tab=t;for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
-  for(const v of ["read","list","words","sents","gen"])$("#v-"+v).hidden=v!==t;hidePop();
+  for(const v of ["prog","read","list","words","sents","gen"])$("#v-"+v).hidden=v!==t;hidePop();
+  if(t==="prog")renderProg();
   if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
   window.scrollTo(0,0);}
 
@@ -562,6 +679,8 @@ function importText(txt){
       for(const k in d.words||{})if(!S.words[k]||d.words[k]==="known")S.words[k]=d.words[k];
       Object.assign(S.readIds,d.readIds||{});Object.assign(S.scores,d.scores||{});Object.assign(S.imported,d.imported||{});Object.assign(S.dict,d.dict||{});
       if(Array.isArray(d.sents))for(const x of d.sents)if(x&&x.id&&!S.sents.some(y=>y.id===x.id))S.sents.push(x);
+      if(d.prog&&typeof d.prog==="object"){for(const k of ["lessons","tests","weeks"])Object.assign(S.prog[k],d.prog[k]||{});
+        for(const k in d.prog.solvedW||{})S.prog.solvedW[k]=Math.max(S.prog.solvedW[k]||0,d.prog.solvedW[k]);}
       save();return "Yedek geri yüklendi.";}}
   if(m)obj=JSON.parse(b64dec(m[1]));else obj=JSON.parse(txt);
   const arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.articles)?obj.articles:[obj]);
@@ -590,7 +709,19 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#pop"))return;
   hidePop();
   if(e.target.id==="themebtn"){cycleTheme();return;}
-  const tab=e.target.closest("nav.tabs button");if(tab){switchTab(tab.dataset.tab);return;}
+  const tab=e.target.closest("nav.tabs button");if(tab){if(tab.dataset.tab==="prog"&&S.tab==="prog"){progRun=null;progLesson=null;}switchTab(tab.dataset.tab);return;}
+  /* program */
+  const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
+  if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
+  const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();return;}
+  const wd=e.target.closest("[data-wkdone]");if(wd){const n=wd.dataset.wkdone;if(S.prog.weeks[n])delete S.prog.weeks[n];else S.prog.weeks[n]=Date.now();save();renderProg();return;}
+  const ls=e.target.closest("[data-lesson]");if(ls){progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
+  const ldn=e.target.closest("[data-ldone]");if(ldn){const id=ldn.dataset.ldone;if(S.prog.lessons[id])delete S.prog.lessons[id];else{S.prog.lessons[id]=Date.now();const f=findLesson(id);if(f)for(const k of f.l.words||[])if(BANK[k]&&status(k)==="new")S.words[k]="learning";}save();renderStat();renderProg();return;}
+  const pts=e.target.closest("[data-ptest]");if(pts){const f=findTest(pts.dataset.ptest);if(f)progLesson=f.l.id;startTest(pts.dataset.ptest,false);return;}
+  const prt=e.target.closest("[data-pretry]");if(prt){startTest(prt.dataset.pretry,true);return;}
+  const prs=e.target.closest("[data-prestart]");if(prs){startTest(prs.dataset.prestart,false);return;}
+  if(e.target.closest("[data-tback]")){progRun=null;renderProg();window.scrollTo(0,0);return;}
+  if(e.target.closest("[data-pback]")){progRun=null;progLesson=null;renderProg();window.scrollTo(0,0);return;}
   const lv=e.target.closest("[data-lv]");if(lv){S.level=+lv.dataset.lv;save();const list=levelArticles(S.level);openArticle(list.find(a=>!S.readIds[a.id])||list[0]);return;}
   const gt=e.target.closest("[data-gt]");if(gt){e.preventDefault();const o=document.querySelector(`[data-gto="${gt.dataset.gt}"]`);if(o&&!o.hidden&&o.className==="mt"){o.hidden=true;return;}showMT(o,current.paragraphs[+gt.dataset.gt]);return;}
   const kn=e.target.closest("[data-know]");if(kn){const k=kn.dataset.know;setStatus(k,status(k)==="known"?"learning":"known");refreshChips();refreshMarks();renderHint();return;}
@@ -611,7 +742,7 @@ document.addEventListener("click",e=>{
       else{msg.className="msg ok";msg.textContent=`${r.n} makale eklendi. Açılıyor…`;$("#importbox").value="";setTimeout(()=>openArticle(r.first),600);}
     }catch(err){msg.className="msg err";msg.textContent="Kod okunamadı: "+(err.message||"geçersiz kod")+" Kodu eksiksiz kopyaladığından emin ol.";}return;}
   if(e.target.id==="pastebtn"){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{$("#importbox").value=t;}).catch(()=>{$("#importmsg").className="msg err";$("#importmsg").textContent="Panoya erişilemedi; kutuya basılı tutup Yapıştır de.";});}return;}
-  if(e.target.id==="backupbtn"){const code="YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents}}));
+  if(e.target.id==="backupbtn"){const code="YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,prog:S.prog}}));
     const box=$("#backupbox");box.hidden=false;box.value=code;box.select();
     (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{e.target.textContent="Kopyalandı ✓";}).catch(()=>{e.target.textContent="Kutudaki kodu kopyala";});return;}
 });
@@ -630,6 +761,7 @@ function cycleTheme(){const cur=document.documentElement.getAttribute("data-them
 applyTheme();
 renderStat();renderNet();
 openArticle(byId(S.lastId)||levelArticles(S.level).find(a=>!S.readIds[a.id])||DATA.articles[0],false);
+switchTab("prog");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
 </body>
