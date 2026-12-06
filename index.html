@@ -583,7 +583,8 @@ document.addEventListener("pointercancel",()=>{if(drag&&drag.moved&&drag.a!==nul
 /* ---- program (12 haftalık plan, dersler, testler) ---- */
 const P=window.YK_PROG||{weeks:[],daily:[]};
 if(!S.prog.solvedW||typeof S.prog.solvedW!=="object")S.prog.solvedW={};
-let progLesson=null,progRun=null;
+if(!Array.isArray(S.prog.log))S.prog.log=[];
+let progLesson=null,progRun=null,progReport=null;
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function curWeek(){const t=todayStr();if(!P.weeks.length)return null;if(t<P.weeks[0].start)return P.weeks[0];
   return P.weeks.find(w=>t>=w.start&&t<=w.end)||P.weeks[P.weeks.length-1];}
@@ -596,6 +597,7 @@ function nextStep(){for(const w of P.weeks)for(const l of w.lessons||[]){if(!S.p
 function renderProg(){
   const el=$("#prog");
   if(progRun){renderPTest(el);return;}
+  if(progReport){renderReport(el);return;}
   if(progLesson){renderLesson(el);return;}
   const cw=curWeek();const doneW=Object.keys(S.prog.weeks).length;
   const solved=Object.values(S.prog.solvedW).reduce((a,b)=>a+b,0);const target=P.weeks.reduce((a,w)=>a+(w.target||0),0);
@@ -605,6 +607,8 @@ function renderProg(){
     <div class="pbox"><div class="big">Hafta ${cw?cw.n:"-"}</div><div class="lbl">${cw?esc(cw.label)+" · "+esc(cw.stage):""}</div></div>
     <div class="pbox"><div class="big">${solved}</div><div class="lbl">çözülen soru · hedef ${target}</div><div class="pbar"><i style="width:${Math.min(100,solved/Math.max(1,target)*100)}%"></i></div></div>
     <div class="pbox"><div class="big">${doneW}/${P.weeks.length}</div><div class="lbl">hafta tamamlandı · hedef ${P.goal||70} puan</div></div></div>`);
+  const tl=S.prog.log.filter(x=>dayOf(x.t)===todayStr());
+  h.push(`<div class="row" style="margin-bottom:10px"><button class="btn" data-report="${todayStr()}">📊 Günlük rapor</button><span class="hint" style="margin:0">${tl.length?`Bugün ${tl.length} soru · ${tl.filter(x=>x.ok).length} doğru`:"Bugün henüz soru çözülmedi"}</span></div>`);
   if(nx)h.push(`<div class="row" style="margin-bottom:14px"><button class="btn primary" data-continue>Kaldığın yerden devam →</button><span class="hint" style="margin:0">${nx.kind==="lesson"?"Sıradaki: "+esc(nx.l.title):"Sıradaki: "+esc(nx.t.title)}</span></div>`);
   else h.push(`<p class="hint" style="margin:0 0 14px">Eklenen tüm dersleri ve testleri bitirdin. Sıradaki dersler Claude ile çalıştıkça buraya eklenecek.</p>`);
   const open=S.prog.openWk||(cw&&cw.n);
@@ -638,6 +642,47 @@ function renderLesson(el){
 function startTest(id,onlyWrong){const f=findTest(id);if(!f)return;const r=S.prog.tests[id];
   let idx=f.t.questions.map((_,i)=>i);if(onlyWrong&&r&&Array.isArray(r.wrong)&&r.wrong.length)idx=r.wrong.slice();
   progRun={id,idx,ans:{},retry:!!onlyWrong};renderProg();window.scrollTo(0,0);}
+function startTestIdx(id,idx){if(!findTest(id)||!idx.length)return;const f=findTest(id);progLesson=f.l.id;progReport=null;progRun={id,idx:idx.slice(),ans:{},retry:true};renderProg();window.scrollTo(0,0);}
+function dayOf(ts){const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const TRDAY=d=>{const [y,m,dd]=d.split("-");return `${+dd} ${["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"][+m-1]} ${y}`;};
+function reportData(day){
+  const logs=S.prog.log.filter(x=>day==="all"||dayOf(x.t)===day);
+  const tags={},tests={},wrong=new Map();let ok=0;
+  for(const x of logs){const f=findTest(x.tid);if(!f)continue;const q=f.t.questions[x.qi];if(!q)continue;if(x.ok)ok++;
+    for(const g of (q.tags&&q.tags.length?q.tags:["Etiketsiz"])){const o=tags[g]||(tags[g]={n:0,ok:0});o.n++;if(x.ok)o.ok++;}
+    const tt=tests[x.tid]||(tests[x.tid]={n:0,ok:0,title:f.t.title});tt.n++;if(x.ok)tt.ok++;
+    const key=x.tid+"|"+x.qi;if(!x.ok)wrong.set(key,{x,f,q});else if(wrong.has(key)&&wrong.get(key).x.t<x.t)wrong.get(key).fixed=true;}
+  const tagArr=Object.entries(tags).map(([g,o])=>({g,...o,p:o.ok/o.n})).sort((a,b)=>a.p-b.p||b.n-a.n);
+  return {logs,ok,tags:tagArr,tests,wrong:[...wrong.values()]};}
+function adviceOf(R){const weak=R.tags.filter(t=>t.n>=2&&t.p<0.7);
+  if(!R.logs.length)return "Bu gün için kayıt yok.";
+  if(!weak.length)return R.ok/R.logs.length>=0.8?"Bugün iyi gidiyor. Zayıf bir konu görünmüyor; yeni derse geçebilirsin.":"Yanlışlar dağınık; yanlış soruların açıklamalarını tekrar oku.";
+  return "Yoğunlaşman gereken konu: "+weak.slice(0,2).map(t=>`${t.g} (%${Math.round(t.p*100)})`).join(", ")+". Bu konularda yanlışları tekrar çöz, Claude'dan ek test iste.";}
+function reportText(day,R){const L=[];L.push(`YÖKDİL RAPOR · ${day==="all"?"Tüm zamanlar":TRDAY(day)}`);
+  L.push(`Toplam: ${R.logs.length} cevap, ${R.ok} doğru (%${R.logs.length?Math.round(R.ok/R.logs.length*100):0})`);
+  L.push("Konulara göre:");for(const t of R.tags)L.push(`- ${t.g}: ${t.ok}/${t.n} (%${Math.round(t.p*100)})`);
+  L.push("Testler:");for(const id in R.tests){const t=R.tests[id];L.push(`- ${t.title}: ${t.ok}/${t.n}`);}
+  if(R.wrong.length){L.push("Yanlışlar:");for(const w of R.wrong){L.push(`- [${w.f.t.id} #${w.x.qi+1}] ${w.q.q} | seçtiğim: ${w.q.options[w.x.a]} | doğru: ${w.q.options[w.q.answer]}${w.fixed?" | sonra düzelttim":""}`);}}
+  const S2=S.prog.lessons;L.push(`Biten dersler: ${Object.keys(S2).length}`);return L.join("\n");}
+function renderReport(el){
+  const day=progReport;const R=reportData(day);
+  const days=[...new Set(S.prog.log.map(x=>dayOf(x.t)))].sort().reverse();if(!days.includes(todayStr()))days.unshift(todayStr());
+  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><h2>📊 Günlük rapor</h2>`];
+  h.push(`<div class="lvchips">${days.slice(0,10).map(d=>`<button class="lvchip" data-report="${d}" aria-pressed="${d===day}">${d===todayStr()?"Bugün":TRDAY(d)}</button>`).join("")}<button class="lvchip" data-report="all" aria-pressed="${day==="all"}">Tümü</button></div>`);
+  const pc=R.logs.length?Math.round(R.ok/R.logs.length*100):0;
+  h.push(`<div class="phead"><div class="pbox"><div class="big">${R.logs.length}</div><div class="lbl">cevap</div></div><div class="pbox"><div class="big">${R.ok}</div><div class="lbl">doğru</div></div><div class="pbox"><div class="big">%${pc}</div><div class="lbl">başarı</div></div></div>`);
+  h.push(`<p class="mt" style="margin:0 0 14px">💡 ${esc(adviceOf(R))}</p>`);
+  if(R.tags.length){h.push(`<section class="block" style="margin-top:6px"><h3>Konulara göre (en zayıftan)</h3><table class="dtable">`);
+    for(const t of R.tags){const p=Math.round(t.p*100);h.push(`<tr><td style="color:${p<70?"var(--bad)":"var(--ok)"}">%${p}</td><td><b>${esc(t.g)}</b> · ${t.ok}/${t.n}<div class="pbar"><i style="width:${p}%;background:${p<70?"var(--bad)":"var(--ok)"}"></i></div></td></tr>`);}
+    h.push(`</table></section>`);}
+  if(R.wrong.length){const by={};for(const w of R.wrong)if(!w.fixed)(by[w.f.t.id]=by[w.f.t.id]||[]).push(w.x.qi);
+    h.push(`<section class="block"><h3>Yanlışlar (${R.wrong.length})</h3>`);
+    for(const id in by)h.push(`<div class="row" style="margin-bottom:10px"><button class="btn primary small" data-retryidx="${esc(id)}" data-idx="${[...new Set(by[id])].join(",")}">${esc(findTest(id).t.title)} · düzeltilmemiş ${new Set(by[id]).size} yanlışı tekrar çöz</button></div>`);
+    for(const w of R.wrong)h.push(`<div class="q"><div class="kind">${esc((w.q.tags||[]).join(" · "))}${w.fixed?' · <span style="color:var(--ok)">sonra düzelttin ✓</span>':""}</div><p class="qt" lang="en">${esc(w.q.q)}</p><div class="explain">Senin cevabın: <b style="color:var(--bad)">${esc(w.q.options[w.x.a])}</b> · Doğrusu: <b style="color:var(--ok)">${esc(w.q.options[w.q.answer])}</b><br>${esc(w.q.explain||"")}</div></div>`);
+    h.push(`</section>`);}
+  h.push(`<section class="block"><h3>Claude ile analiz</h3><p class="hint" style="margin-top:0">Raporu kopyalayıp Claude'daki sohbete yapıştır; yanlışlarının nedenine göre çalışmanı ayarlasın.</p><div class="row"><button class="btn primary" data-repcopy>📋 Raporu kopyala</button></div><textarea id="repbox" hidden readonly></textarea></section></div>`);
+  el.innerHTML=h.join("");renderInkbar();
+}
 function renderPTest(el){
   const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
   const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">Hafta ${w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>`];
@@ -652,9 +697,10 @@ function renderPTest(el){
 function answerPT(qi,oi){
   if(!progRun||progRun.ans[qi]!==undefined)return;const f=findTest(progRun.id);if(!f)return;
   progRun.ans[qi]=oi;S.prog.solvedW[f.w.n]=(S.prog.solvedW[f.w.n]||0)+1;
+  S.prog.log.push({t:Date.now(),tid:progRun.id,qi,a:oi,ok:oi===f.t.questions[qi].answer,r:progRun.retry?1:0});if(S.prog.log.length>8000)S.prog.log.splice(0,S.prog.log.length-8000);
   if(Object.keys(progRun.ans).length===progRun.idx.length){const t=f.t;const wrongNow=progRun.idx.filter(i=>progRun.ans[i]!==t.questions[i].answer);
     const prev=S.prog.tests[t.id]||{};
-    if(progRun.retry){prev.wrong=wrongNow;prev.at=Date.now();S.prog.tests[t.id]=prev;}
+    if(progRun.retry){const ws=new Set(prev.wrong||[]);for(const i of progRun.idx){if(progRun.ans[i]===t.questions[i].answer)ws.delete(i);else ws.add(i);}prev.wrong=[...ws].sort((a,b)=>a-b);prev.at=Date.now();S.prog.tests[t.id]=prev;}
     else{const c=progRun.idx.length-wrongNow.length;S.prog.tests[t.id]={c,t:progRun.idx.length,wrong:wrongNow,at:Date.now(),best:Math.max(c,prev.best||0)};}}
   save();const y=window.scrollY;renderProg();window.scrollTo(0,y);
 }
@@ -761,7 +807,8 @@ function importText(txt){
       Object.assign(S.readIds,d.readIds||{});Object.assign(S.scores,d.scores||{});Object.assign(S.imported,d.imported||{});Object.assign(S.dict,d.dict||{});
       if(Array.isArray(d.sents))for(const x of d.sents)if(x&&x.id&&!S.sents.some(y=>y.id===x.id))S.sents.push(x);
       if(d.prog&&typeof d.prog==="object"){for(const k of ["lessons","tests","weeks","ink"])Object.assign(S.prog[k],d.prog[k]||{});
-        for(const k in d.prog.solvedW||{})S.prog.solvedW[k]=Math.max(S.prog.solvedW[k]||0,d.prog.solvedW[k]);}
+        for(const k in d.prog.solvedW||{})S.prog.solvedW[k]=Math.max(S.prog.solvedW[k]||0,d.prog.solvedW[k]);
+        if(Array.isArray(d.prog.log)){const seen=new Set(S.prog.log.map(x=>x.t+"|"+x.tid+"|"+x.qi));for(const x of d.prog.log)if(x&&!seen.has(x.t+"|"+x.tid+"|"+x.qi))S.prog.log.push(x);S.prog.log.sort((a,b)=>a.t-b.t);}}
       save();return "Yedek geri yüklendi.";}}
   if(m)obj=JSON.parse(b64dec(m[1]));else obj=JSON.parse(txt);
   const arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.articles)?obj.articles:[obj]);
@@ -791,7 +838,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#pop"))return;
   hidePop();
   if(e.target.id==="themebtn"){cycleTheme();return;}
-  const tab=e.target.closest("nav.tabs button");if(tab){if(tab.dataset.tab==="prog"&&S.tab==="prog"){progRun=null;progLesson=null;}switchTab(tab.dataset.tab);return;}
+  const tab=e.target.closest("nav.tabs button");if(tab){if(tab.dataset.tab==="prog"&&S.tab==="prog"){progRun=null;progLesson=null;progReport=null;}switchTab(tab.dataset.tab);return;}
   /* program */
   const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
@@ -803,7 +850,11 @@ document.addEventListener("click",e=>{
   const prt=e.target.closest("[data-pretry]");if(prt){startTest(prt.dataset.pretry,true);return;}
   const prs=e.target.closest("[data-prestart]");if(prs){startTest(prs.dataset.prestart,false);return;}
   if(e.target.closest("[data-tback]")){progRun=null;renderProg();window.scrollTo(0,0);return;}
-  if(e.target.closest("[data-pback]")){progRun=null;progLesson=null;renderProg();window.scrollTo(0,0);return;}
+  if(e.target.closest("[data-pback]")){progRun=null;progLesson=null;progReport=null;renderProg();window.scrollTo(0,0);return;}
+  const rp=e.target.closest("[data-report]");if(rp){progReport=rp.dataset.report;progRun=null;progLesson=null;renderProg();return;}
+  const ri=e.target.closest("[data-retryidx]");if(ri){startTestIdx(ri.dataset.retryidx,ri.dataset.idx.split(",").map(Number));return;}
+  if(e.target.closest("[data-repcopy]")){const txt=reportText(progReport,reportData(progReport));const box=$("#repbox");box.hidden=false;box.value=txt;box.select();const b=e.target.closest("[data-repcopy]");
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Kopyalandı ✓ · Claude'a yapıştır";}).catch(()=>{b.textContent="Kutudaki metni kopyala";});return;}
   const lv=e.target.closest("[data-lv]");if(lv){S.level=+lv.dataset.lv;save();const list=levelArticles(S.level);openArticle(list.find(a=>!S.readIds[a.id])||list[0]);return;}
   const gt=e.target.closest("[data-gt]");if(gt){e.preventDefault();const o=document.querySelector(`[data-gto="${gt.dataset.gt}"]`);if(o&&!o.hidden&&o.className==="mt"){o.hidden=true;return;}showMT(o,current.paragraphs[+gt.dataset.gt]);return;}
   const kn=e.target.closest("[data-know]");if(kn){const k=kn.dataset.know;setStatus(k,status(k)==="known"?"learning":"known");refreshChips();refreshMarks();renderHint();return;}
