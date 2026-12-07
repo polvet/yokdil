@@ -192,6 +192,12 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .dtable{width:100%;border-collapse:collapse;font-size:.9rem}
 .dtable td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
 .dtable td:first-child{font-family:var(--f-mono);white-space:nowrap;color:var(--scrub)}
+.whybox{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px;font-size:.95rem;line-height:1.5}
+.whybox>div{padding:9px 12px;border-radius:10px}
+.wy-bad{background:var(--bad-soft,rgba(220,38,38,.08));border-left:3px solid var(--bad)}
+.wy-ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.wy-h{margin-bottom:3px}
+.wy-bad .wy-h b{color:var(--bad)}.wy-ok .wy-h b{color:var(--ok)}
 .fullsent{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--ok-soft);border-left:3px solid var(--ok)}
 .fs-en{font-family:var(--f-read);font-size:1.12rem;line-height:1.5;color:var(--ink)}
 .fs-tr{margin-top:4px;font-size:.98rem;color:var(--ink-2,var(--muted))}
@@ -699,7 +705,7 @@ function renderReport(el){
   if(R.wrong.length){const by={};for(const w of R.wrong)if(!w.fixed)(by[w.f.t.id]=by[w.f.t.id]||[]).push(w.x.qi);
     h.push(`<section class="block"><h3>Yanlışlar (${R.wrong.length})</h3>`);
     for(const id in by)h.push(`<div class="row" style="margin-bottom:10px"><button class="btn primary small" data-retryidx="${esc(id)}" data-idx="${[...new Set(by[id])].join(",")}">${esc(findTest(id).t.title)} · düzeltilmemiş ${new Set(by[id]).size} yanlışı tekrar çöz</button></div>`);
-    for(const w of R.wrong)h.push(`<div class="q"><div class="kind">${esc((w.q.tags||[]).join(" · "))}${w.fixed?' · <span style="color:var(--ok)">sonra düzelttin ✓</span>':""}</div><p class="qt" lang="en">${esc(w.q.q)}</p><div class="explain">Senin cevabın: <b style="color:var(--bad)">${esc(w.q.options[w.x.a])}</b> · Doğrusu: <b style="color:var(--ok)">${esc(w.q.options[w.q.answer])}</b><br>${esc(w.q.explain||"")}</div></div>`);
+    for(const w of R.wrong)h.push(`<div class="q"><div class="kind">${esc((w.q.tags||[]).join(" · "))}${w.fixed?' · <span style="color:var(--ok)">sonra düzelttin ✓</span>':""}</div><p class="qt" lang="en">${esc(w.q.q)}</p>${wrongBlock(w.q,w.x.a)}</div>`);
     h.push(`</section>`);}
   h.push(`<section class="block"><h3>Claude ile analiz</h3><p class="hint" style="margin-top:0">Raporu kopyalayıp Claude'daki sohbete yapıştır; yanlışlarının nedenine göre çalışmanı ayarlasın.</p><div class="row"><button class="btn primary" data-repcopy>📋 Raporu kopyala</button></div><textarea id="repbox" hidden readonly></textarea></section></div>`);
   el.innerHTML=h.join("");renderInkbar();
@@ -710,12 +716,15 @@ function fullPair(q){const c=q.options[q.answer];
   return {en:q.full||q.q.replace("___",c),tr:q.tr||""};}
 function fullBlock(q,qi){const f=fullPair(q);if(!f.en)return "";
   return `<div class="fullsent"><div class="fs-en" lang="en" data-ck="f${qi}">${tokenize(f.en,new Set())}</div>${f.tr?`<div class="fs-tr">${esc(f.tr)}</div>`:""}</div>`;}
+function wrongBlock(q,a){const why=q.why&&q.why[q.options[a]];
+  return `<div class="whybox"><div class="wy-bad"><div class="wy-h">✗ Senin cevabın: ${"ABCDE"[a]}) <b>${esc(q.options[a])}</b></div>${why?`<div>Neden yanlış: ${esc(why)}</div>`:""}</div>
+  <div class="wy-ok"><div class="wy-h">✓ Doğrusu: ${"ABCDE"[q.answer]}) <b>${esc(q.options[q.answer])}</b></div><div>${esc(q.explain||"")}</div></div></div>`;}
 function renderPTest(el){
   const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
   const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">Hafta ${w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>`];
   progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
     h.push(`<div class="q inkarea" data-ink="T:${esc(t.id)}:${qi}"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt">${n+1}. <span data-ck="q${qi}" lang="en">${tokenize(q.q,new Set())}</span></p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
-      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?fullBlock(q,qi):""}${a!==undefined?`<div class="explain">${a===q.answer?"Doğru. ":"Yanlış; doğru cevap "+"ABCDE"[q.answer]+". "}${esc(q.explain||"")}</div>`:""}</div>`);});
+      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?fullBlock(q,qi)+`<div class="explain">Doğru. ${esc(q.explain||"")}</div>`:""}${a!==undefined&&a!==q.answer?wrongBlock(q,a):""}</div>`);});
   const n=Object.keys(progRun.ans).length;
   if(n===progRun.idx.length){const r=S.prog.tests[t.id]||{};const c=progRun.idx.filter(i=>progRun.ans[i]===t.questions[i].answer).length;
     h.push(`<p class="score">Sonuç: ${progRun.idx.length} sorudan ${c} doğru.${progRun.retry?"":` (%${Math.round(c/progRun.idx.length*100)})`}</p><div class="done-row">${r.wrong&&r.wrong.length?`<button class="btn primary" data-pretry="${esc(t.id)}">Yanlışları tekrar çöz (${r.wrong.length})</button>`:""}<button class="btn" data-prestart="${esc(t.id)}">Baştan çöz</button><button class="btn" data-pback>Programa dön</button></div>`);}
