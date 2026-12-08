@@ -1,12 +1,11 @@
 /* YÖKDİL · Notlar (ajanda), el yazısı tanıma, "Claude'a sor" kutusu */
 "use strict";
 (function(){
-const NKEY="yk-notes-v1",AKEY="yk-ai-key",MODEL="claude-sonnet-5-5";
+const NKEY="yk-notes-v1";
 let N={pages:[],cur:0};
 try{const d=JSON.parse(localStorage.getItem(NKEY)||"null");if(d&&Array.isArray(d.pages))N=d;}catch(e){}
 const nsave=()=>{try{localStorage.setItem(NKEY,JSON.stringify(N));}catch(e){alert("Not kaydedilemedi; iPad depolaması dolu olabilir.");}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const aiKey=()=>{try{return localStorage.getItem(AKEY)||"";}catch(e){return "";}};
 const TRDATE=d=>new Date(d+"T12:00:00").toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#+\s*(.+)$/gm,"<b>$1</b>").replace(/^[-*]\s+/gm,"• ").replace(/\n/g,"<br>");
 
@@ -75,13 +74,6 @@ function itemHTML(it,print){const src=it.src?`<div class="nsrc">${esc(it.src.lab
   return `<div class="nitem">${src}<div class="ntext"${print?"":` contenteditable="true" data-nid="${it.id}"`}>${esc(it.text)}</div>${del}</div>`;}
 function pageHTML(p,i,print){return `<article class="npage"><header class="nph">${esc(TRDATE(p.date))}</header><div class="npb">${p.items.length?p.items.map(it=>itemHTML(it,print)).join(""):`<p class="nempty">Bu sayfa henüz boş.</p>`}</div><footer class="npf">— ${i+1} —</footer>${print?"":`<button class="nlink" data-n="delpage">Sayfayı sil</button>`}</article>`;}
 
-function keyPanel(){const k=aiKey();
-  return `<div class="panel"><h3>🤖 Claude bağlantısı</h3>
-  <p class="hint" style="margin-top:0">“Claude'a sor” kutusu ve el yazısının daha doğru tanınması için gerekli. Anahtarı <b>console.anthropic.com</b> → API Keys bölümünden alırsın. Ücreti Claude aboneliğinden ayrıdır ve kullandıkça ödenir; bir soru genelde birkaç kuruş tutar. Anahtar yalnızca bu iPad'de saklanır ve yedek koduna girmez. Anahtar yoksa el yazısı Google'ın ücretsiz tanıma servisiyle çevrilir.</p>
-  ${k?`<p>✓ Bağlı (anahtar …${esc(k.slice(-4))})</p><div class="row"><button class="btn small" data-n="keytest">Bağlantıyı dene</button><button class="btn small" data-n="keydel">Anahtarı kaldır</button></div>`
-     :`<input class="nkey" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button class="btn small primary" data-n="keysave">Kaydet</button></div>`}
-  <div class="hint nkmsg"></div></div>`;}
-
 function render(){const v=document.getElementById("v-notes");if(!v)return;ensurePage();const p=N.pages[N.cur],n=N.pages.length;
   v.innerHTML=`<div class="nbar"><button class="btn small" data-n="prev"${N.cur?"":" disabled"}>◀</button><span class="npos">Sayfa ${N.cur+1} / ${n}</span><button class="btn small" data-n="next"${N.cur<n-1?"":" disabled"}>▶</button><span class="sp"></span><button class="btn small" data-n="new">＋ Yeni sayfa</button><button class="btn small" data-n="pdf">📄 PDF olarak al</button></div>
   ${pageHTML(p,N.cur,false)}
@@ -109,8 +101,7 @@ function renderHelp(){const v=document.getElementById("v-help");if(!v)return;con
   <div class="panel"><h3>Bekleyen talepler (${open.length})</h3>${open.length?open.map(item).join(""):`<p class="nempty">Bekleyen talep yok.</p>`}
   <div class="hwrow"><button class="btn primary" data-n="rsend"${open.length?"":" disabled"}>📋 Kopyala ve Claude'a gönder</button><a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">Claude sohbetini aç</a></div>
   <textarea class="hwt rcopy" rows="5" readonly hidden></textarea></div>
-  ${done.length?`<div class="panel"><h3>Çözülenler (${done.length})</h3>${done.map(item).join("")}</div>`:""}
-  ${keyPanel()}`;
+  ${done.length?`<div class="panel"><h3>Çözülenler (${done.length})</h3>${done.map(item).join("")}</div>`:""}`;
   hwInit(v.querySelector("#rhw"),{});}
 
 /* ---------- el yazısı kutusu ---------- */
@@ -141,11 +132,6 @@ function cropInk(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strok
   const P=8;return {w:Math.ceil(x1-x0+2*P),h:Math.ceil(y1-y0+2*P),strokes:strokes.map(s=>({x:s.x.map(v=>Math.round((v-x0+P)*10)/10),y:s.y.map(v=>Math.round((v-y0+P)*10)/10),t:s.t}))};}
 
 /* ---------- tanıma ---------- */
-async function recClaude(o){const sc=Math.min(2,1400/Math.max(o.w,1));const c=document.createElement("canvas");c.width=Math.round(o.w*sc);c.height=Math.round(o.h*sc);
-  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.scale(sc,sc);x.strokeStyle="#000";x.lineWidth=2.6;x.lineCap="round";x.lineJoin="round";
-  for(const k of o.strokes){x.beginPath();x.moveTo(k.x[0],k.y[0]);if(k.x.length===1)x.lineTo(k.x[0]+.1,k.y[0]+.1);for(let i=1;i<k.x.length;i++)x.lineTo(k.x[i],k.y[i]);x.stroke();}
-  const data=c.toDataURL("image/png").split(",")[1];
-  return (await callClaude([{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/png",data}},{type:"text",text:"Bu görüntüde el yazısıyla yazılmış kısa bir ders notu var (Türkçe ve İngilizce karışık olabilir). Yazıyı aynen metne dök; satır sonlarını koru, içeriği düzeltme veya yorumlama. Okunamayan kelimeye [?] yaz. Yalnızca metni ver."}]}],"Sen el yazısını metne çeviren bir yardımcısın. Yalnızca çevrilen metni yazarsın.",600)).replace(/\*\*/g,"");}
 async function recGoogle(o){if(!navigator.onLine)throw new Error("OFFLINE");const LH=48,lines={};
   for(const s of o.strokes){const cy=(Math.min(...s.y)+Math.max(...s.y))/2;const k=Math.floor(cy/LH);(lines[k]=lines[k]||[]).push(s);}
   const out=[];
@@ -155,42 +141,31 @@ async function recGoogle(o){if(!navigator.onLine)throw new Error("OFFLINE");cons
     const j=await r.json().catch(()=>null);if(!j||j[0]!=="SUCCESS")throw new Error("Tanıma servisi cevap vermedi. Biraz sonra tekrar dene.");
     out.push(((j[1]&&j[1][0]&&j[1][0][1])||[""])[0]);}
   return out.join("\n");}
-function recognize(o){return aiKey()?recClaude(o):recGoogle(o);}
+function recognize(o){return recGoogle(o);}
 
-/* ---------- Claude ---------- */
-async function callClaude(messages,system,maxTok){const key=aiKey();if(!key)throw new Error("NOKEY");if(!navigator.onLine)throw new Error("OFFLINE");let r;
-  try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens:maxTok||1200,system,messages})});}
-  catch(e){throw new Error("OFFLINE");}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){if(r.status===401)throw new Error("BADKEY");throw new Error((j.error&&j.error.message)||("HTTP "+r.status));}
-  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();}
-const errMsg=e=>({NOKEY:"Claude bağlantısı kurulmamış. Destek sekmesinin en altındaki “Claude bağlantısı” bölümüne API anahtarını gir.",OFFLINE:"İnternet yok. Claude'a sormak için internet gerekiyor.",BADKEY:"API anahtarı geçersiz. Destek sekmesinden kontrol et."}[e.message]||("Hata: "+e.message));
-const SYS_ASK="Sen YÖKDİL Sağlık Bilimleri sınavına hazırlanan, İngilizce bilmeyen bir Türk veteriner hekime ders veren sabırlı bir İngilizce öğretmenisin. Her zaman Türkçe, sade ve kısa anlat (çoğunlukla 6–10 satır). Gramer terimlerini Türkçe karşılığıyla ver; İngilizce örnek cümlelerin yanına Türkçesini yaz. Öğrenci soruyu henüz cevaplamadıysa doğru şıkkı doğrudan söyleme: ipucu ver, kuralı hatırlat. Cevapladıysa doğru şıkkın neden doğru, seçtiği şıkkın neden yanlış olduğunu açıkla. Uygunsa YÖKDİL'de bu tip soruyu hızlı çözme taktiğini bir satırla ekle. Markdown tablo kullanma.";
-const CONV={};let SH=null;
+const errMsg=e=>"Hata: "+e.message;
+/* ---------- Claude'a sor (ücretsiz: sohbete kopyala) ---------- */
+const CHAT_URL="https://claude.ai/new";let SH=null;
 function qInfo(qi){if(!progRun)return null;const f=findTest(progRun.id);if(!f)return null;const q=f.t.questions[qi];const a=progRun.ans[qi];return {f,q,a,n:progRun.idx.indexOf(qi)+1,tid:progRun.id};}
 function qContext(I){const L="ABCDE",q=I.q;let s=`Test: ${I.f.t.title}\nSoru: ${q.q}\nŞıklar:\n${q.options.map((o,i)=>L[i]+") "+o).join("\n")}\n`;
-  if(I.a===undefined)s+="Öğrenci bu soruyu henüz cevaplamadı.\n";
-  else s+=`Öğrencinin cevabı: ${L[I.a]}) ${q.options[I.a]} (${I.a===q.answer?"doğru":"yanlış"})\nDoğru cevap: ${L[q.answer]}) ${q.options[q.answer]}\nUygulamadaki kısa açıklama: ${q.explain||""}\n`;
+  if(I.a===undefined)s+="Bu soruyu henüz cevaplamadım (doğru cevabı söyleme, ipucu ver).\n";
+  else s+=`Benim cevabım: ${L[I.a]}) ${q.options[I.a]} (${I.a===q.answer?"doğru":"yanlış"})\nDoğru cevap: ${L[q.answer]}) ${q.options[q.answer]}\n`;
   return s;}
+function askText(I,txt){return `YÖKDİL Sağlık Bilimleri'ne hazırlanıyorum, İngilizce bilmiyorum. Bana Türkçe, sade ve kısa anlat; İngilizce örneklerin Türkçesini de yaz.\n\n${qContext(I)}\nSorum: ${txt}`;}
 function sheet(){let s=document.getElementById("nsheet");if(!s){s=document.createElement("div");s.id="nsheet";s.hidden=true;document.body.appendChild(s);}return s;}
 function closeSheet(){const s=sheet();s.hidden=true;s.innerHTML="";SH=null;}
-function openAsk(qi){const I=qInfo(qi);if(!I)return;const key=I.tid+"|"+qi;CONV[key]=CONV[key]||{qi,msgs:[]};SH={mode:"ask",key,qi};renderAsk();
-  const ta=sheet().querySelector(".shta");if(ta&&!("ontouchstart" in window))ta.focus();}
-function renderAsk(){const s=sheet();const c=CONV[SH.key];const I=qInfo(SH.qi);if(!I){closeSheet();return;}
+function openAsk(qi){const I=qInfo(qi);if(!I)return;SH={mode:"ask",qi};const s=sheet();
   const quick=I.a===undefined?["İpucu ver","Bu soru hangi konuyu ölçüyor?","Cümledeki kelimeleri açıkla"]:I.a===I.q.answer?["Neden bu şık doğru?","Cümleyi Türkçeye çevir","Bu kuralı başka örneklerle anlat"]:["Benim şıkkım neden yanlış?","Doğru cevabı adım adım anlat","Bu kuralı başka örneklerle anlat"];
-  const last=[...c.msgs].reverse().find(m=>m.role==="assistant");
   s.innerHTML=`<div class="shd"><b>🤖 Claude'a sor</b><span class="shsub">${esc(I.f.t.title)} · Soru ${I.n}</span><button class="shx" data-s="close" aria-label="Kapat">✕</button></div>
   <div class="shq" lang="en">${esc(I.q.q)}</div>
-  <div class="shmsgs">${c.msgs.map(m=>`<div class="msg-${m.role}">${m.role==="user"?esc(m.show):md(m.content)}</div>`).join("")}${c.busy?`<div class="msg-assistant busy">Claude düşünüyor…</div>`:""}${c.err?`<div class="msg-err">${esc(c.err)}</div>`:""}</div>
-  ${c.msgs.length||c.busy?"":`<div class="shchips">${quick.map(t=>`<button class="btn small" data-s="quick" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
-  <div class="shin"><textarea class="shta" rows="2" placeholder="Neyi anlamadın? Yaz ya da kalemle karala (Scribble)."${c.busy?" disabled":""}></textarea><button class="btn primary" data-s="send"${c.busy?" disabled":""}>Gönder</button></div>
-  ${last&&!c.busy?`<div class="hwrow"><button class="btn small" data-s="tonote">📒 Son cevabı notlara ekle</button><span class="hwmsg"></span></div>`:""}`;
-  s.hidden=false;const m=s.querySelector(".shmsgs");if(m&&c.msgs.length)s.scrollTop=s.scrollHeight;}
-async function sendAsk(txt){txt=(txt||"").trim();if(!txt||!SH)return;const key=SH.key;const c=CONV[key];const I=qInfo(c.qi);if(!I||c.busy)return;
-  c.err=null;c.msgs.push({role:"user",show:txt,content:c.msgs.length?txt:qContext(I)+"\nÖğrencinin sorusu: "+txt});c.busy=true;renderAsk();
-  try{const ans=await callClaude(c.msgs.map(m=>({role:m.role,content:m.content})),SYS_ASK,1200);c.msgs.push({role:"assistant",content:ans||"(boş cevap)"});}
-  catch(e){const u=c.msgs.pop();c.err=errMsg(e);c.retry=u&&u.show;}
-  c.busy=false;if(SH&&SH.key===key){renderAsk();if(c.err&&c.retry){const ta=sheet().querySelector(".shta");if(ta)ta.value=c.retry;}}}
+  <p class="hint" style="margin:0 0 8px">Sorunu seç ya da yaz. Soru, şıklar ve cevabın kopyalanır, Claude sohbeti açılır; mesaj kutusuna basılı tutup <b>Yapıştır</b> de ve gönder. Ücretsizdir.</p>
+  <div class="shchips">${quick.map(t=>`<button class="btn small" data-s="quick" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  <div class="shin"><textarea class="shta" rows="2" placeholder="Neyi anlamadın? Yaz ya da kalemle karala (Scribble)."></textarea><button class="btn primary" data-s="send">Kopyala ve sor</button></div>
+  <div class="hwrow"><span class="hwmsg"></span></div><textarea class="hwt shcopy" rows="5" readonly hidden></textarea>`;
+  s.hidden=false;}
+function sendAsk(txt){txt=(txt||"").trim();if(!txt||!SH)return;const I=qInfo(SH.qi);if(!I)return;const s=sheet();const full=askText(I,txt);const m=s.querySelector(".hwmsg");
+  (navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(()=>{m.textContent="✓ Kopyalandı. Claude'da mesaj kutusuna yapıştırıp gönder.";}).catch(()=>{const b=s.querySelector(".shcopy");b.hidden=false;b.value=full;b.select();m.textContent="Aşağıdaki metni kopyala, Claude'a yapıştır.";});
+  window.open(CHAT_URL,"_blank");}
 function openQNote(qi){const I=qInfo(qi);if(!I)return;SH={mode:"note",qi};const s=sheet();
   s.innerHTML=`<div class="shd"><b>📒 Not al</b><span class="shsub">${esc(I.f.t.title)} · Soru ${I.n} → bugünün sayfasına</span><button class="shx" data-s="close" aria-label="Kapat">✕</button></div>${hwHTML()}`;
   s.hidden=false;hwInit(s,{src:{label:I.f.t.title+" · Soru "+I.n,q:I.q.q}});}
@@ -210,8 +185,6 @@ document.addEventListener("click",async e=>{const t=e.target;
     if(a==="close")closeSheet();
     else if(a==="quick")sendAsk(sb.dataset.t);
     else if(a==="send"){const ta=sheet().querySelector(".shta");sendAsk(ta&&ta.value);}
-    else if(a==="tonote"&&SH){const c=CONV[SH.key];const I=qInfo(c.qi);const last=[...c.msgs].reverse().find(m=>m.role==="assistant");const lu=[...c.msgs].reverse().find(m=>m.role==="user");
-      if(last&&I){const pg=addItem({k:"t",text:(lu?"Sorum: "+lu.show+"\n\n":"")+last.content.replace(/\*\*(.+?)\*\*/g,"$1"),src:{label:"🤖 Claude · "+I.f.t.title+" · Soru "+I.n,q:I.q.q}});const m=sheet().querySelector(".hwmsg");if(m)m.textContent=`Eklendi ✓ (Notlar › sayfa ${pg})`;}}
     return;}
   const hb=t.closest&&t.closest(".hw [data-hw]");if(hb){const s=HW.get(hb.closest(".hw"));if(!s)return;const a=hb.dataset.hw;const ta=s.el.querySelector(".hwt");
     if(a==="undo"){s.strokes.pop();hwDraw(s);}
@@ -235,9 +208,6 @@ document.addEventListener("click",async e=>{const t=e.target;
     else if(a==="rec"){const f=findItem(nb.dataset.nid);if(!f)return;nb.disabled=true;nb.textContent="Tanınıyor…";
       try{const txt=await recognize(f.it);f.it.k="t";f.it.text=txt;delete f.it.strokes;delete f.it.w;delete f.it.h;nsave();render();}
       catch(err){alert(err.message==="OFFLINE"?"İnternet yok; internet gelince tekrar dene.":errMsg(err));nb.disabled=false;nb.textContent="🔤 Yazıya çevir";}}
-    else if(a==="keysave"){const v=(sec.querySelector(".nkey").value||"").trim();if(!/^sk-ant-/.test(v)){sec.querySelector(".nkmsg").textContent="Anahtar “sk-ant-” ile başlamalı.";return;}try{localStorage.setItem(AKEY,v);}catch(_){}rr();}
-    else if(a==="keydel"){if(confirm("API anahtarı bu iPad'den silinsin mi?")){try{localStorage.removeItem(AKEY);}catch(_){}rr();}}
-    else if(a==="keytest"){const m=sec.querySelector(".nkmsg");m.textContent="Deneniyor…";try{const r=await callClaude([{role:"user",content:"Sadece 'Bağlantı tamam' yaz."}],"Kısa cevap ver.",20);m.textContent="✓ "+r;}catch(err){m.textContent=errMsg(err);}}
     else if(a==="rkind"){window._rk=nb.dataset.k;sec.querySelectorAll('[data-n="rkind"]').forEach(b=>b.classList.toggle("primary",b===nb));}
     else if(a==="radd"){const ta=sec.querySelector(".rtext");const txt=ta.value.trim();if(!txt){sec.querySelector(".rmsg").textContent="Önce ne istediğini yaz.";return;}R.push({id:uid(),t:Date.now(),kind:window._rk||"eksik",text:txt});rsave();renderHelp();sec.querySelector(".rmsg").textContent="Kaydedildi ✓";}
     else if(a==="rdone"){const r=R.find(x=>x.id===nb.dataset.rid);if(r){r.done=!r.done;rsave();renderHelp();}}
