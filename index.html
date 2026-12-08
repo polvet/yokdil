@@ -844,7 +844,7 @@ function timeBox(){const sec=daySec(todayStr());const pct=Math.min(100,sec/60/GO
 function last7(){const r=[];const d=new Date();for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");r.push([k,daySec(k)]);}return r;}
 
 /* ---- hedef ölçümü: kelime, konu, soru tipi ---- */
-const ERR_MAX=0.05,MASTER_N=40,MASTER_ACC=0.95,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.6,MIN10=10*60*1000;
+const ERR_MAX=0.05,MASTER_N=40,MASTER_ACC=0.95,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.625,MIN10=10*60*1000;
 const STOP=new Set("a an the of to in on at for and or but is are was were be been being am do does did have has had it its this that these those with by from as not no he she they we you i his her their our your my me him them us can could may might will would shall should must than then there here so if into about over under up down out also very more most such which who whom whose what when where why how all any each every some both either neither other another one two own same few many much just only even still yet too again".split(" "));
 function recordLookup(form,res){const key=String(res.key||"").toLowerCase();if(!key||STOP.has(key))return;
   const u=S.prog.unk[key]||(S.prog.unk[key]={tr:res.tr,n:0,first:Date.now()});u.n++;u.last=Date.now();u.seen=0;u.st="unk";u.tr=res.tr;
@@ -916,7 +916,7 @@ function readiness(){
   let rc=0,rt=0;for(const k in S.scores){rc+=S.scores[k].c;rt+=S.scores[k].t;}
   const qparts=[{name:"Çeviri",m:cv.acc*Math.min(1,cv.uniq/60),acc:cv.acc,n:cv.uniq},{name:"Cümle tamamlama",m:ct.acc*Math.min(1,ct.uniq/60),acc:ct.acc,n:ct.uniq},{name:"Okuma (makale soruları)",m:(rt?rc/rt:0)*Math.min(1,rt/60),acc:rt?rc/rt:0,n:rt}];
   const Q=qparts.reduce((a,b)=>a+b.m,0)/qparts.length;
-  const C=0.3*v.V+0.4*G+0.3*Q;const E=Math.round(25+75*C);const N=S.prog.log.length;const sp=N<300?15:N<1000?10:8;
+  const C=0.3*v.V+0.4*G+0.3*Q;const E=Math.round(20+80*C);const N=S.prog.log.length;const sp=N<300?15:N<1000?10:8;
   const R=Math.min(100,Math.round(C/TARGET_C*100));
   const r={...v,G,Q,C,E,R,lo:Math.max(0,E-sp),hi:Math.min(100,E+sp),wd,qparts,N};
   S.prog.ready[todayStr()]={R,E};return r;}
@@ -928,7 +928,7 @@ function renderReady(el){const r=readiness();const pc=x=>"%"+Math.round(x*100);
   const days=Object.keys(S.prog.ready).sort().slice(-14);
   const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><h2>🎯 Hedefe hazırlık</h2>${readyPanel()}`];
   h.push(`<section class="block"><h3>Nasıl hesaplanıyor?</h3><p>YÖKDİL'de 80 soru var, her doğru 1,25 puan, yanlışlar doğruyu götürmüyor. <b>70 puan = 80 sorudan 56 doğru.</b></p>
-  <p>Uygulama üç alanı ölçer: <b>Kelime</b> (ağırlık %30), <b>Konu / dilbilgisi</b> (%40), <b>Soru tipleri</b> (%30: çeviri, cümle tamamlama, okuma). Bunlardan bir "yeterlik" değeri çıkar. Tahmini puan = 25 (dört şıkta şansla beklenen) + 75 × yeterlik. Yeterlik %60'a ulaştığında tahmin 70 olur; bu noktada gösterge <b>%100 hazır</b> der ve aralık yaklaşık 62–78'dir.</p>
+  <p>Uygulama üç alanı ölçer: <b>Kelime</b> (ağırlık %30), <b>Konu / dilbilgisi</b> (%40), <b>Soru tipleri</b> (%30: çeviri, cümle tamamlama, okuma). Bunlardan bir "yeterlik" değeri çıkar. Tahmini puan = 20 (beş şıkta şansla beklenen) + 80 × yeterlik. Yeterlik %62,5'e ulaştığında tahmin 70 olur; bu noktada gösterge <b>%100 hazır</b> der ve aralık yaklaşık 62–78'dir.</p>
   <p class="hint">⚠️ Bu bir tahmin modelidir, gerçek sınav sonucunu garanti etmez. Ağırlıklar ve 2.000 kelimelik hedef, YÖKDİL soru yapısına göre konmuş yaklaşık değerlerdir; bilimsel olarak doğrulanmış bir formül değildir. Şubat'taki tam denemeler eklendiğinde tahmin, gerçek deneme puanlarına göre düzeltilecek. Ne kadar çok soru çözersen aralık o kadar daralır (şu an ±${r.hi-r.E}).</p></section>`);
   h.push(`<section class="block"><h3>Kelime · ${pc(r.V)}</h3><table class="dtable">
    <tr><td>${r.known}</td><td><b>Bilinen kelime</b> (hedef ${VOCAB_TARGET})</td></tr>
