@@ -621,7 +621,7 @@ function findTest(id){if(/^[RV]:/.test(id))return virtualTest(id);return findTes
 function findTestReal(id){for(const w of P.weeks)for(const l of w.lessons||[])for(const t of l.tests||[])if(t.id===id)return {w,l,t};return null;}
 function testsOf(w){const r=[];for(const l of w.lessons||[])for(const t of l.tests||[])r.push(t);return r;}
 function nextStep(){for(const w of P.weeks)for(const l of w.lessons||[]){if(!S.prog.lessons[l.id])return {kind:"lesson",l};
-    for(const t of l.tests||[]){const r=S.prog.tests[t.id];if(!r||r.t<t.questions.length)return {kind:"test",l,t};}
+    for(const t of (l.tests||[]).filter(t=>!t.pool)){const r=S.prog.tests[t.id];if(!r||r.t<t.questions.length)return {kind:"test",l,t};}
     const st=lessonStatus(l);
     if(st.code==="rem")return {kind:"test",l,t:virtualTest("R:"+l.id).t,gate:true};
     if(needsReview(l))return {kind:"test",l,t:virtualTest("V:"+l.id).t,review:true};}
@@ -657,7 +657,7 @@ function renderProg(){
         if(st.code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">⚠️ Takviye testi (zorunlu)</div><div class="s2">${esc(st.detail)}</div></div><span class="badge">${(S.prog.rem["R:"+l.id]&&S.prog.rem["R:"+l.id].n)||0} çözüldü</span></button>`);
         if(needsReview(l))h.push(`<button class="litem" data-ptest="V:${esc(l.id)}"><div><div class="tt">🔁 Önceki konuların tekrar testi</div><div class="s2">20 soru · önceki derslerden karışık</div></div></button>`);
         for(const t of l.tests||[]){const r=S.prog.tests[t.id];
-          h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">✏️ ${esc(t.title)}</div><div class="s2">${t.questions.length} soru</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}}
+          h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}}
       if(!nl)h.push(`<div class="empty">Bu haftanın dersleri Claude ile çalıştıkça buraya eklenecek.</div>`);
       h.push(`<div class="row"><button class="btn small${isDone?" primary":""}" data-wkdone="${w.n}">${isDone?"Hafta bitti ✓":"Haftayı bitirdim"}</button></div></div>`);}
     h.push(`</div>`);}
@@ -673,7 +673,7 @@ function renderLesson(el){
   {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda 10 hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
   if((l.tests||[]).length){h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
     if(lessonStatus(l).code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">⚠️ Takviye testi (zorunlu)</div><div class="s2">Zayıf olduğun konulardan 20 soru</div></div></button>`);
-    for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">✏️ ${esc(t.title)}</div><div class="s2">${t.questions.length} soru</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
+    for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
     h.push(`</div></section>`);}
   h.push(`<div class="done-row"><button class="btn primary" data-ldone="${esc(l.id)}">${ld?"Ders okundu ✓":"Dersi okudum"}</button>${(l.tests||[]).length?`<button class="btn" data-ptest="${esc(l.tests[0].id)}">Teste başla →</button>`:""}</div></div>`);
   el.innerHTML=h.join("");
@@ -843,6 +843,8 @@ function timeBox(){const sec=daySec(todayStr());const pct=Math.min(100,sec/60/GO
   <div class="row" style="margin-top:8px;gap:6px"><button class="btn small" data-tpause>${S.prog.timerPaused?"▶ Devam":"⏸ Duraklat"}</button><button class="btn small" data-tadd>+ Elle ekle</button></div>`;}
 function last7(){const r=[];const d=new Date();for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");r.push([k,daySec(k)]);}return r;}
 
+const tIcon=t=>t.pool?"📦":t.level==="zor"?"⭐":"✏️";
+const tSub=t=>`${t.questions.length} soru${t.level==="zor"?" · zor, 5 şık":""}${t.pool?" · ek havuz (isteğe bağlı)":""}`;
 /* ---- hedef ölçümü: kelime, konu, soru tipi ---- */
 const ERR_MAX=0.05,MASTER_N=40,MASTER_ACC=0.95,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.625,MIN10=10*60*1000;
 const STOP=new Set("a an the of to in on at for and or but is are was were be been being am do does did have has had it its this that these those with by from as not no he she they we you i his her their our your my me him them us can could may might will would shall should must than then there here so if into about over under up down out also very more most such which who whom whose what when where why how all any each every some both either neither other another one two own same few many much just only even still yet too again".split(" "));
@@ -870,9 +872,9 @@ function vocabStats(){promoteCheck();const known=new Set(),unk=new Set();let lis
   for(const f in S.prog.exp){const e=S.prog.exp[f];if(e.days<2||S.prog.unkForms[f])continue;const k=lemmaOf(f);if(!k||STOP.has(k)||known.has(k)||unk.has(k))continue;known.add(k);passive++;}
   return {known:known.size,unk:unk.size,list,auto,passive,V:Math.min(1,known.size/VOCAB_TARGET)};}
 /* konu durumu */
-function lessonQs(l){const r=[];for(const t of l.tests||[])t.questions.forEach((q,qi)=>r.push(t.id+"|"+qi));return r;}
+function lessonQs(l){const r=[];for(const t of (l.tests||[]).filter(t=>!t.pool))t.questions.forEach((q,qi)=>r.push(t.id+"|"+qi));return r;}
 function lessonStatus(l){const qs=lessonQs(l);const total=qs.length;if(!total)return {code:"none",label:"Henüz test yok",plain:"henüz test yok",detail:""};
-  const ids=new Set((l.tests||[]).map(t=>t.id));const first=new Map();const rem=[];
+  const ids=new Set((l.tests||[]).filter(t=>!t.pool).map(t=>t.id));const first=new Map();const rem=[];
   for(const x of S.prog.log){if(!ids.has(x.tid))continue;const k=x.tid+"|"+x.qi;if(!first.has(k))first.set(k,x.ok);if(x.v==="R")rem.push(x.ok);}
   if(first.size<total)return {code:"prog",label:`⏳ Devam ediyor (${first.size}/${total} soru)`,plain:`devam ediyor ${first.size}/${total}`,detail:""};
   const wf=[...first.values()].filter(v=>!v).length,err=wf/total;
