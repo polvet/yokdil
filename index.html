@@ -231,6 +231,8 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
 
   <section id="v-notes" hidden></section>
 
+  <section id="v-help" hidden></section>
+
   <section id="v-read">
     <div class="lvchips" id="lvchips"></div>
     <div class="row">
@@ -296,6 +298,7 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
   <button role="tab" data-tab="words" aria-selected="false">Kelimeler</button>
   <button role="tab" data-tab="sents" aria-selected="false">Cümleler</button>
   <button role="tab" data-tab="gen" aria-selected="false">Yeni / Ekle</button>
+  <button role="tab" data-tab="help" aria-selected="false">🤖 Destek</button>
 </nav>
 <div id="pop" hidden role="dialog" aria-label="Kelime anlamı"></div>
 
@@ -832,7 +835,7 @@ let lastAct=Date.now(),timerActive=false,tickN=0;
 for(const ev of ["pointerdown","keydown","scroll","touchstart","wheel"])document.addEventListener(ev,()=>{lastAct=Date.now();if(!timerActive)renderTimer();},{passive:true,capture:true});
 const fmtDur=sec=>{const m=Math.floor(sec/60),h=Math.floor(m/60);return h?`${h} sa ${String(m%60).padStart(2,"0")} dk`:`${m} dk`;};
 const daySec=d=>(S.prog.time[d]&&S.prog.time[d].total)||0;
-const TSEC={prog:"Program",notes:"Notlar",read:"Okuma",list:"Makaleler",words:"Kelimeler",sents:"Cümleler",gen:"Yeni / Ekle",manual:"Uygulama dışı (elle)"};
+const TSEC={prog:"Program",notes:"Notlar",read:"Okuma",list:"Makaleler",words:"Kelimeler",sents:"Cümleler",gen:"Yeni / Ekle",help:"Destek",manual:"Uygulama dışı (elle)"};
 function addTime(sec,key){const d=todayStr();const o=S.prog.time[d]||(S.prog.time[d]={});o.total=(o.total||0)+sec;o[key]=(o[key]||0)+sec;}
 function renderTimer(){const el=$("#timer");if(!el)return;const sec=daySec(todayStr());const pct=Math.min(100,sec/60/GOAL_MIN*100);
   el.className="timer"+(timerActive?" on":"")+(sec>=GOAL_MIN*60?" done":"");
@@ -985,9 +988,9 @@ function renderWords(){
   $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
 function switchTab(t){S.tab=t;for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
-  for(const v of ["prog","notes","read","list","words","sents","gen"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
+  for(const v of ["prog","notes","read","list","words","sents","gen","help"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
   if(t==="prog")renderProg();else{const b=$("#inkbar");if(b)b.hidden=true;}
-  if(t==="notes"&&window.YKN)YKN.render();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
+  if(t==="notes"&&window.YKN)YKN.render();if(t==="help"&&window.YKN)YKN.renderHelp();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
   window.scrollTo(0,0);}
 
 /* ---- içe/dışa aktarma ---- */
