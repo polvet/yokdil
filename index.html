@@ -229,6 +229,8 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
     <div id="prog"></div>
   </section>
 
+  <section id="v-notes" hidden></section>
+
   <section id="v-read">
     <div class="lvchips" id="lvchips"></div>
     <div class="row">
@@ -288,6 +290,7 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="prog" aria-selected="false">Program</button>
+  <button role="tab" data-tab="notes" aria-selected="false">Notlar</button>
   <button role="tab" data-tab="read" aria-selected="true">Oku</button>
   <button role="tab" data-tab="list" aria-selected="false">Makaleler</button>
   <button role="tab" data-tab="words" aria-selected="false">Kelimeler</button>
@@ -744,7 +747,7 @@ function renderPTest(el){
   const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">Hafta ${w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>`];
   progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
     h.push(`<div class="q inkarea" data-ink="T:${esc(t.id)}:${qi}"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt">${n+1}. <span data-ck="q${qi}" lang="en">${tokenize(q.q,new Set())}</span></p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
-      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?fullBlock(q,qi)+`<div class="explain">Doğru. ${esc(q.explain||"")}</div>`:""}${a!==undefined&&a!==q.answer?wrongBlock(q,a):""}</div>`);});
+      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?fullBlock(q,qi)+`<div class="explain">Doğru. ${esc(q.explain||"")}</div>`:""}${a!==undefined&&a!==q.answer?wrongBlock(q,a):""}<div class="qtools"><button class="qtb" data-ask="${qi}">🤖 Claude'a sor</button><button class="qtb" data-qnote="${qi}">📒 Not al</button></div></div>`);});
   const n=Object.keys(progRun.ans).length;
   if(n===progRun.idx.length){const r=S.prog.tests[t.id]||{};const c=progRun.idx.filter(i=>progRun.ans[i]===t.questions[i].answer).length;
     h.push(`<p class="score">Sonuç: ${progRun.idx.length} sorudan ${c} doğru.${progRun.retry?"":` (%${Math.round(c/progRun.idx.length*100)})`}</p><div class="done-row">${r.wrong&&r.wrong.length?`<button class="btn primary" data-pretry="${esc(t.id)}">Yanlışları tekrar çöz (${r.wrong.length})</button>`:""}<button class="btn" data-prestart="${esc(t.id)}">Baştan çöz</button><button class="btn" data-pback>Programa dön</button></div>`);}
@@ -806,14 +809,18 @@ function renderInkbar(){let bar=$("#inkbar");const show=S.tab==="prog"&&!!(progL
   if(!bar){bar=document.createElement("div");bar.id="inkbar";document.body.appendChild(bar);}
   bar.hidden=!show;if(!show)return;const on=!!S.ink.on;
   let h=`<button class="ib main${on?" on":""}" data-ink-tog title="Kalemle yazma">${on?"✏️ Kalem açık":"✏️ Kalem"}</button>`;
-  if(on){h+=INKCOL.map(([c,t])=>`<button class="ib" data-ink-c="${c}" title="${t}" aria-pressed="${S.ink.tool==="pen"&&S.ink.c===c}"><span class="dot" style="width:18px;height:18px;background:${c==="hl"?"rgba(250,204,21,.7)":c}${c==="hl"?";border-radius:3px":""}"></span></button>`).join("");
+  if(on&&S.ink.hideC){const cur=S.ink.tool==="erase"?"⌫":`<span class="dot" style="width:18px;height:18px;background:${S.ink.c==="hl"?"rgba(250,204,21,.7)":S.ink.c}${S.ink.c==="hl"?";border-radius:3px":""}"></span>`;
+    h+=`<button class="ib" data-ink-show title="Renkleri göster" aria-pressed="true">${cur}</button><button class="ib main" data-ink-show title="Renkleri göster">Renkler ▸</button><button class="ib" data-ink-undo title="Geri al">↶</button>`;}
+  else if(on){h+=INKCOL.map(([c,t])=>`<button class="ib" data-ink-c="${c}" title="${t}" aria-pressed="${S.ink.tool==="pen"&&S.ink.c===c}"><span class="dot" style="width:18px;height:18px;background:${c==="hl"?"rgba(250,204,21,.7)":c}${c==="hl"?";border-radius:3px":""}"></span></button>`).join("");
     h+=`<span class="ibsep"></span>`+INKW.map(([w,t])=>`<button class="ib" data-ink-w="${w}" title="${t}" aria-pressed="${S.ink.w===w}"><span class="dot" style="width:${w+3}px;height:${w+3}px;background:var(--ink)"></span></button>`).join("");
-    h+=`<span class="ibsep"></span><button class="ib" data-ink-erase title="Silgi" aria-pressed="${S.ink.tool==="erase"}">⌫</button><button class="ib" data-ink-undo title="Geri al">↶</button><button class="ib" data-ink-clear title="Bu sayfadaki notları temizle">🗑</button>`;}
+    h+=`<span class="ibsep"></span><button class="ib" data-ink-erase title="Silgi" aria-pressed="${S.ink.tool==="erase"}">⌫</button><button class="ib" data-ink-undo title="Geri al">↶</button><button class="ib" data-ink-clear title="Bu sayfadaki notları temizle">🗑</button><button class="ib main" data-ink-hide title="Renkleri gizle">◂ Gizle</button>`;}
   bar.innerHTML=h;}
 function inkClick(e){const b=e.target.closest&&e.target.closest("#inkbar button");if(!b)return false;
   if(b.hasAttribute("data-ink-tog")){S.ink.on=!S.ink.on;if(S.ink.on&&S.ink.tool!=="erase")S.ink.tool="pen";hidePop();}
   else if(b.dataset.inkC){S.ink.c=b.dataset.inkC;S.ink.tool="pen";}
   else if(b.dataset.inkW){S.ink.w=+b.dataset.inkW;if(S.ink.tool==="erase")S.ink.tool="pen";}
+  else if(b.hasAttribute("data-ink-hide")){S.ink.hideC=true;}
+  else if(b.hasAttribute("data-ink-show")){S.ink.hideC=false;}
   else if(b.hasAttribute("data-ink-erase")){S.ink.tool=S.ink.tool==="erase"?"pen":"erase";}
   else if(b.hasAttribute("data-ink-undo")){const pg=inkPage();for(let i=inkHist.length-1;i>=0;i--){const k=inkHist[i];if(pg&&k.startsWith(pg)&&S.prog.ink[k]&&S.prog.ink[k].length){S.prog.ink[k].pop();if(!S.prog.ink[k].length)delete S.prog.ink[k];inkHist.splice(i,1);const el=document.querySelector(`#prog [data-ink="${CSS.escape(k)}"]`);if(el)inkRedraw(el);break;}}}
   else if(b.hasAttribute("data-ink-clear")){const pg=inkPage();if(pg&&confirm("Bu sayfadaki kalem notlarının hepsini sileyim mi?")){for(const k of Object.keys(S.prog.ink))if(k.startsWith(pg))delete S.prog.ink[k];document.querySelectorAll("#prog [data-ink]").forEach(inkRedraw);}}
@@ -825,7 +832,7 @@ let lastAct=Date.now(),timerActive=false,tickN=0;
 for(const ev of ["pointerdown","keydown","scroll","touchstart","wheel"])document.addEventListener(ev,()=>{lastAct=Date.now();if(!timerActive)renderTimer();},{passive:true,capture:true});
 const fmtDur=sec=>{const m=Math.floor(sec/60),h=Math.floor(m/60);return h?`${h} sa ${String(m%60).padStart(2,"0")} dk`:`${m} dk`;};
 const daySec=d=>(S.prog.time[d]&&S.prog.time[d].total)||0;
-const TSEC={prog:"Program",read:"Okuma",list:"Makaleler",words:"Kelimeler",sents:"Cümleler",gen:"Yeni / Ekle",manual:"Uygulama dışı (elle)"};
+const TSEC={prog:"Program",notes:"Notlar",read:"Okuma",list:"Makaleler",words:"Kelimeler",sents:"Cümleler",gen:"Yeni / Ekle",manual:"Uygulama dışı (elle)"};
 function addTime(sec,key){const d=todayStr();const o=S.prog.time[d]||(S.prog.time[d]={});o.total=(o.total||0)+sec;o[key]=(o[key]||0)+sec;}
 function renderTimer(){const el=$("#timer");if(!el)return;const sec=daySec(todayStr());const pct=Math.min(100,sec/60/GOAL_MIN*100);
   el.className="timer"+(timerActive?" on":"")+(sec>=GOAL_MIN*60?" done":"");
@@ -978,9 +985,9 @@ function renderWords(){
   $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
 function switchTab(t){S.tab=t;for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
-  for(const v of ["prog","read","list","words","sents","gen"])$("#v-"+v).hidden=v!==t;hidePop();
+  for(const v of ["prog","notes","read","list","words","sents","gen"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
   if(t==="prog")renderProg();else{const b=$("#inkbar");if(b)b.hidden=true;}
-  if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
+  if(t==="notes"&&window.YKN)YKN.render();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
   window.scrollTo(0,0);}
 
 /* ---- içe/dışa aktarma ---- */
@@ -1006,6 +1013,7 @@ function importText(txt){
         for(const k of ["unk","unkForms","exp","rem","review","ready"])if(d.prog[k]&&typeof d.prog[k]==="object")for(const x in d.prog[k])if(!S.prog[k][x])S.prog[k][x]=d.prog[k][x];
         for(const day in d.prog.time||{}){const a=S.prog.time[day]||{},b=d.prog.time[day]||{};const m={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))m[k]=Math.max(a[k]||0,b[k]||0);S.prog.time[day]=m;}
         if(Array.isArray(d.prog.log)){const seen=new Set(S.prog.log.map(x=>x.t+"|"+x.tid+"|"+x.qi));for(const x of d.prog.log)if(x&&!seen.has(x.t+"|"+x.tid+"|"+x.qi))S.prog.log.push(x);S.prog.log.sort((a,b)=>a.t-b.t);}}
+      if(d.notes&&window.YKN)YKN.importData(d.notes);
       save();return "Yedek geri yüklendi.";}}
   if(m)obj=JSON.parse(b64dec(m[1]));else obj=JSON.parse(txt);
   const arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.articles)?obj.articles:[obj]);
@@ -1079,7 +1087,7 @@ document.addEventListener("click",e=>{
       else{msg.className="msg ok";msg.textContent=`${r.n} makale eklendi. Açılıyor…`;$("#importbox").value="";setTimeout(()=>openArticle(r.first),600);}
     }catch(err){msg.className="msg err";msg.textContent="Kod okunamadı: "+(err.message||"geçersiz kod")+" Kodu eksiksiz kopyaladığından emin ol.";}return;}
   if(e.target.id==="pastebtn"){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{$("#importbox").value=t;}).catch(()=>{$("#importmsg").className="msg err";$("#importmsg").textContent="Panoya erişilemedi; kutuya basılı tutup Yapıştır de.";});}return;}
-  if(e.target.id==="backupbtn"){const code="YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,prog:S.prog}}));
+  if(e.target.id==="backupbtn"){const code="YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,prog:S.prog,notes:window.YKN?YKN.exportData():null}}));
     const box=$("#backupbox");box.hidden=false;box.value=code;box.select();
     (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{e.target.textContent="Kopyalandı ✓";}).catch(()=>{e.target.textContent="Kutudaki kodu kopyala";});return;}
 });
@@ -1104,5 +1112,6 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload();}});
   navigator.serviceWorker.register("sw.js").then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{});});}).catch(()=>{});}
 </script>
+<script src="notes.js"></script>
 </body>
 </html>
