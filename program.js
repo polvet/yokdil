@@ -1,7 +1,7 @@
 /* YÖKDİL çalışma programı — dersler ve testler.
    Yeni ders/test eklemek için ilgili haftanın "lessons" dizisine eklenir. */
 window.YK_PROG={
-version:"23 · 8 Ara 2026",
+version:"24 · 9 Ara 2026",
 exam:"2027-02-28",
 examName:"YÖKDİL/1 · Sağlık Bilimleri",
 goal:70,
@@ -89,9 +89,53 @@ weeks:[
 <p><b>Sinyal kelimeler:</b> <span lang="en">yesterday, last week, last year, ago, in 2019, in the 1990s, in the past, then, at first</span></p>
 
 <h4>2) Past Continuous (Şimdiki Zamanın Hikâyesi: -yordu)</h4>
-<p><b>Ne zaman:</b> Geçmişte belli bir anda <b>devam etmekte olan</b> eylem.</p>
-<p><b>Yapı:</b> <span lang="en">was / were</span> + fiil<b>-ing</b></p>
-<p class="ex"><i lang="en">At 10 a.m. yesterday, the surgeon <b>was performing</b> an operation.</i> — Dün saat 10'da cerrah ameliyat yapıyordu.</p>
+<p><b>Türkçesi:</b> "-yordu / -mekteydi". Geçmişte bir an düşün ve o anın fotoğrafını çek: fotoğrafta <b>yarım kalmış, sürmekte olan</b> eylem Past Continuous'tır. Eylemin başı ve sonu bizi ilgilendirmez, sadece "o sırada sürüyordu" deriz.</p>
+
+<p><b>Yapı:</b></p>
+<table class="tbl">
+<tr><th></th><th>I / he / she / it (tekil)</th><th>you / we / they (çoğul)</th></tr>
+<tr><td>➕ Olumlu</td><td><span lang="en">He <b>was working</b>.</span><br>O çalışıyordu.</td><td><span lang="en">They <b>were working</b>.</span><br>Onlar çalışıyordu.</td></tr>
+<tr><td>➖ Olumsuz</td><td><span lang="en">He <b>wasn't working</b>.</span><br>Çalışmıyordu.</td><td><span lang="en">They <b>weren't working</b>.</span><br>Çalışmıyorlardı.</td></tr>
+<tr><td>❓ Soru</td><td><span lang="en"><b>Was</b> he <b>working</b>?</span><br>Çalışıyor muydu?</td><td><span lang="en"><b>Were</b> they <b>working</b>?</span><br>Çalışıyorlar mıydı?</td></tr>
+</table>
+<p>Soru kelimesiyle: <i lang="en">What <b>were</b> you <b>doing</b> at 9 p.m.?</i> — Akşam 9'da ne yapıyordun?</p>
+
+<p><b>-ing ekleme kuralları:</b></p>
+<ul>
+<li>Çoğu fiil: <span lang="en">work → working, examine → examining</span> (sondaki sessiz <i>e</i> düşer: <span lang="en">give → giving, take → taking</span>)</li>
+<li>Kısa fiil + tek ünlü + tek ünsüz → son harf ikilenir: <span lang="en">run → running, stop → stopping, cut → cutting</span></li>
+<li><i>-ie</i> ile bitenler: <span lang="en">lie → lying, die → dying</span></li>
+</ul>
+
+<p><b>Ne zaman kullanılır? 5 durum:</b></p>
+<p><b>a) Geçmişte belli bir saatte / anda süren eylem</b></p>
+<p class="ex"><i lang="en">At 10 a.m. yesterday, the surgeon <b>was performing</b> an operation.</i> — Dün saat 10'da cerrah ameliyat yapıyordu.<br>
+<i lang="en">At this time last year, I <b>was writing</b> my thesis.</i> — Geçen yıl bu zamanlar tezimi yazıyordum.<br>
+<i lang="en">At midnight, the bees <b>were</b> still <b>fanning</b> their wings.</i> — Gece yarısı arılar hâlâ kanat çırpıyordu.</p>
+
+<p><b>b) Süren eylemin ortasına kısa bir olay girer</b> (aşağıda 3. bölümde ayrıntılı)</p>
+<p class="ex"><i lang="en">The farmer <b>was milking</b> the cow <b>when</b> the power <b>went</b> out.</i> — Elektrikler kesildiğinde çiftçi ineği sağıyordu.</p>
+
+<p><b>c) Aynı anda süren iki eylem</b> (ikisi de Past Continuous, genelde <span lang="en">while</span> ile)</p>
+<p class="ex"><i lang="en"><b>While</b> the nurse <b>was preparing</b> the injection, the doctor <b>was talking</b> to the patient.</i> — Hemşire iğneyi hazırlarken doktor hastayla konuşuyordu.<br>
+<i lang="en">Some researchers <b>were collecting</b> samples <b>while</b> others <b>were analysing</b> the data.</i> — Bazı araştırmacılar örnek toplarken diğerleri verileri analiz ediyordu.</p>
+
+<p><b>d) Hikâye ve makalelerde arka plan (sahneyi anlatma)</b></p>
+<p class="ex"><i lang="en">It <b>was raining</b> and the wind <b>was blowing</b>. The bees <b>were staying</b> inside the hive. Suddenly, a bear <b>appeared</b>.</i> — Yağmur yağıyordu, rüzgâr esiyordu. Arılar kovanın içinde kalıyordu. Birden bir ayı ortaya çıktı.<br>
+<span class="hint">Arka plan → Past Continuous; hikâyeyi ilerleten olay → Past Simple.</span></p>
+
+<p><b>e) Geçmişte bir dönem boyunca süren / değişmekte olan durum</b> (sınav metinlerinde sık)</p>
+<p class="ex"><i lang="en">In the 1990s, the number of beekeepers <b>was declining</b> rapidly.</i> — 1990'larda arıcı sayısı hızla azalıyordu.<br>
+<i lang="en">By 2019, antibiotic resistance <b>was becoming</b> a global problem.</i> — 2019'a gelindiğinde antibiyotik direnci küresel bir sorun hâline geliyordu.</p>
+
+<p><b>Past Simple mı, Past Continuous mı? Karşılaştır:</b></p>
+<table class="tbl">
+<tr><th>Past Simple (bitti)</th><th>Past Continuous (sürüyordu)</th></tr>
+<tr><td><span lang="en">I <b>read</b> the article yesterday.</span><br>Makaleyi dün okudum. (bitirdim)</td><td><span lang="en">I <b>was reading</b> the article at 8.</span><br>Saat 8'de makaleyi okuyordum. (o an ortasındaydım)</td></tr>
+<tr><td><span lang="en">The calf <b>died</b> in the morning.</span><br>Buzağı sabah öldü.</td><td><span lang="en">The calf <b>was dying</b> when the vet arrived.</span><br>Veteriner geldiğinde buzağı ölmek üzereydi / can çekişiyordu.</td></tr>
+<tr><td><span lang="en">When the vet arrived, we <b>started</b> the operation.</span><br>Veteriner gelince ameliyata başladık. (önce o geldi, sonra başladık)</td><td><span lang="en">When the vet arrived, we <b>were starting</b> the operation.</span><br>Veteriner geldiğinde ameliyata başlıyorduk. (zaten başlamıştık)</td></tr>
+</table>
+<p>Son satıra dikkat: <b>when + Past Simple</b> ikilisi "önce biri, hemen ardından diğeri" demektir. <b>when + Past Continuous</b> ise "o geldiğinde diğeri zaten sürüyordu" demektir. Anlam değişir!</p>
 
 <h4>3) ⭐ When / While kalıbı (YÖKDİL'in favorisi)</h4>
 <p>Uzun süren eylem <b>Past Continuous</b>, araya giren kısa eylem <b>Past Simple</b>:</p>
