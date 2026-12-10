@@ -90,6 +90,7 @@ article h2{font-family:var(--f-read);font-weight:600;font-size:1.55rem;line-heig
 .w{cursor:pointer;border-radius:3px}
 .w.on{background:var(--scrub-soft);outline:1px solid var(--scrub)}
 .w.tg{background:var(--marker);color:var(--marker-ink);padding:0 2px}
+.w.nv{text-decoration:underline dotted var(--scrub);text-decoration-thickness:2px;text-underline-offset:3px}
 .w.lrn{text-decoration:underline dotted var(--scrub);text-underline-offset:4px}
 .tr-btn{background:none;border:0;color:var(--scrub);font:600 .8rem var(--f-ui);cursor:pointer;padding:4px 0;text-decoration:none}
 section.block{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
@@ -377,6 +378,8 @@ function cands(w){
   return c;
 }
 function bankKey(w){for(const c of cands(w))if(BANK[c])return c;return null;}
+let NVM=null;function nvMap(){const V=window.YK_NOTVOCAB;if(!V)return {};if(!NVM){NVM={};for(const x of V.words)if(!/\s/.test(x.w)&&!["tear","cast"].includes(x.w))NVM[x.w.toLowerCase()]=x.tr;}return NVM;}
+function nvKey(w){const m=nvMap();for(const c of cands(w))if(m[c])return c;return null;}
 function lookup(word,art){
   const cs=cands(word);
   const g=(art&&art.glossary)||{};const gl={};for(const x in g)gl[x.toLowerCase()]=g[x];
@@ -389,6 +392,7 @@ function lookup(word,art){
   for(const c of cs)if(gl[c])return {key:c,tr:gl[c],src:"Makale sözlüğü"};
   for(const c of cs)if(DICT[c])return {key:c,tr:DICT[c],src:"Sözlük"};
   for(const c of cs)if(S.dict[c])return {key:c,tr:S.dict[c],src:"Senin sözlüğün"};
+  {const k=nvKey(word);if(k)return {key:k,tr:nvMap()[k],src:"Notlarım"};}
   return null;
 }
 /* çekim eki analizi: easiest -> en kolay, easier -> daha kolay */
@@ -463,6 +467,7 @@ function tokenize(text,ts,st){
     if(matched)continue;
     const k=bankKey(p);const cls=["w"];
     if(k&&ts.has(k))cls.push("tg");else if(k&&status(k)==="learning")cls.push("lrn");
+    if(nvKey(p))cls.push("nv");
     out+=`<span class="${cls.join(" ")}" data-s="${si}" data-i="${wi++}" data-w="${esc(p)}"${k?` data-k="${esc(k)}"`:""}>${esc(p)}</span>`;i++;
   }
   st.si=si;st.wi=wi;return out;
