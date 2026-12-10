@@ -84,14 +84,15 @@ function render(){const v=document.getElementById("v-notes");if(!v)return;ensure
 /* ---------- Claude destek ---------- */
 const RKEY="yk-req-v1",SUPPORT_URL="https://claude.ai/code/session_01QmCU7PiCWnhfadRc9MhkPr";
 let R=[];try{const d=JSON.parse(localStorage.getItem(RKEY)||"[]");if(Array.isArray(d))R=d;}catch(e){}
+{const old=Date.now()-3*864e5;const n=R.length;R=R.filter(r=>!((r.sent&&r.sent<old)||(r.done&&r.t<old&&r.sent)));if(R.length!==n)try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(e){}}
 const rsave=()=>{try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(e){}};
 const KINDS={eksik:"🐞 Hata / eksik",istek:"✨ Yeni özellik",soru:"❓ Soru",icerik:"📚 Ders / soru içeriği"};
 function reqText(list){const ver=(window.YK_PROG&&YK_PROG.version)||"?";const L=[`YÖKDİL UYGULAMA · DESTEK TALEBİ (sürüm ${ver})`,""];
   list.forEach((r,i)=>{L.push(`${i+1}. [${KINDS[r.kind]||r.kind}] ${new Date(r.t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}`);L.push(r.text);L.push("");});
   return L.join("\n").trim();}
-function renderHelp(){const v=document.getElementById("v-help");if(!v)return;const open=R.filter(r=>!r.done),done=R.filter(r=>r.done);
-  const item=r=>`<div class="nitem"><div class="nsrc">${esc(KINDS[r.kind]||r.kind)} · ${esc(new Date(r.t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}</div><div class="ntext"${r.done?' style="opacity:.6;text-decoration:line-through"':""}>${esc(r.text)}</div>
-    <div class="hwrow"><button class="btn small" data-n="rdone" data-rid="${r.id}">${r.done?"↺ Tekrar aç":"✓ Çözüldü"}</button><button class="btn small" data-n="rdel" data-rid="${r.id}">Sil</button></div></div>`;
+function renderHelp(){const v=document.getElementById("v-help");if(!v)return;const open=R.filter(r=>!r.done&&!r.sent),done=R.filter(r=>r.done||r.sent);
+  const item=r=>`<div class="nitem"><div class="nsrc">${esc(KINDS[r.kind]||r.kind)} · ${esc(new Date(r.t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}</div><div class="ntext"${r.done||r.sent?' style="opacity:.6"':""}>${esc(r.text)}</div>
+    <div class="hwrow">${r.sent?`<span class="hint">📤 ${esc(new Date(r.sent).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))} gönderildi</span><button class="btn small" data-n="rresend" data-rid="${r.id}">↺ Tekrar gönderilecekler listesine al</button>`:`<button class="btn small" data-n="rdone" data-rid="${r.id}">${r.done?"↺ Tekrar aç":"✓ Çözüldü"}</button>`}<button class="btn small" data-n="rdel" data-rid="${r.id}">Sil</button></div></div>`;
   v.innerHTML=`<div class="panel"><h3>🤖 Claude destek</h3>
   <p class="hint" style="margin-top:0">Uygulamada bir eksik, hata ya da eklenmesini istediğin bir şey varsa buraya yaz. Talepler bu iPad'de birikir. Hazır olunca <b>“Kopyala ve Claude'a gönder”</b>e bas: hepsi panoya kopyalanır ve Claude sohbetin açılır; mesaj kutusuna yapıştırıp gönderirsin.</p>
   <div class="hwrow" style="margin-top:0">${Object.entries(KINDS).map(([k,t])=>`<button class="btn small${(window._rk||"eksik")===k?" primary":""}" data-n="rkind" data-k="${k}">${t}</button>`).join("")}</div>
@@ -101,24 +102,28 @@ function renderHelp(){const v=document.getElementById("v-help");if(!v)return;con
   <div class="panel"><h3>Bekleyen talepler (${open.length})</h3>${open.length?open.map(item).join(""):`<p class="nempty">Bekleyen talep yok.</p>`}
   <div class="hwrow"><button class="btn primary" data-n="rsend"${open.length?"":" disabled"}>📋 Kopyala ve Claude'a gönder</button><a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">Claude sohbetini aç</a></div>
   <textarea class="hwt rcopy" rows="5" readonly hidden></textarea></div>
-  ${done.length?`<div class="panel"><h3>Çözülenler (${done.length})</h3>${done.map(item).join("")}</div>`:""}`;
+  ${done.length?`<div class="panel"><h3>Gönderilenler ve çözülenler (${done.length})</h3><p class="hint" style="margin-top:0">Bunlar bir daha kopyalanmaz; 3 gün sonra kendiliğinden silinir.</p>${done.map(item).join("")}<div class="hwrow"><button class="btn small" data-n="rclear">🗑 Hepsini şimdi sil</button></div></div>`:""}`;
   hwInit(v.querySelector("#rhw"),{});}
 
 /* ---------- el yazısı kutusu ---------- */
 const HW=new WeakMap();let penSeen=false;
 function hwHTML(){return `<div class="hw"><div class="hwbox"><canvas class="hwc"></canvas></div>
-  <div class="hwrow"><button class="btn small primary" data-hw="rec">🔤 Yazıya çevir</button><button class="btn small" data-hw="undo">↶ Geri al</button><button class="btn small" data-hw="clear">Temizle</button><button class="btn small" data-hw="raw">✍️ El yazısı olarak ekle</button></div>
+  <div class="hwrow"><button class="btn small primary" data-hw="rec">🔤 Yazıya çevir</button><button class="btn small" data-hw="erase">🧽 Silgi</button><button class="btn small" data-hw="undo">↶ Geri al</button><button class="btn small" data-hw="clear">Temizle</button><button class="btn small" data-hw="raw">✍️ El yazısı olarak ekle</button></div>
   <textarea class="hwt" rows="3" placeholder="Tanınan metin burada çıkar. Düzeltebilir ya da klavyeyle de yazabilirsin."></textarea>
   <div class="hwrow"><button class="btn small primary" data-hw="save">📒 Notlara ekle</button><span class="hwmsg"></span></div></div>`;}
+function hwErase(s,p){const R2=14*14;for(let i=s.strokes.length-1;i>=0;i--){const k=s.strokes[i];let hit=false;
+    for(let j=0;j<k.x.length;j++){const dx=k.x[j]-p[0],dy=k.y[j]-p[1];if(dx*dx+dy*dy<=R2){hit=true;break;}}
+    if(hit){s.strokes.splice(i,1);s.acts.push({t:"del",i,k});}}hwDraw(s);}
 function hwPt(cv,e){const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10];}
 function hwInit(root,opt){const el=root.querySelector(".hw");const cv=el.querySelector("canvas");
-  const s={el,cv,strokes:[],draw:null,t0:0,src:opt.src||null,page:opt.page||null};HW.set(el,s);hwSize(s);
+  const s={el,cv,strokes:[],acts:[],draw:null,t0:0,erase:false,erasing:false,src:opt.src||null,page:opt.page||null};HW.set(el,s);hwSize(s);
   cv.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")penSeen=true;if(e.pointerType==="touch"&&penSeen)return;
     e.preventDefault();e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    if(s.erase){s.erasing=true;hwErase(s,hwPt(cv,e));return;}
     if(!s.t0)s.t0=Date.now();const p=hwPt(cv,e);s.draw={x:[p[0]],y:[p[1]],t:[Date.now()-s.t0]};hwDraw(s);});
-  cv.addEventListener("pointermove",e=>{if(!s.draw)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  cv.addEventListener("pointermove",e=>{if(s.erasing){e.preventDefault();hwErase(s,hwPt(cv,e));return;}if(!s.draw)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of evs.length?evs:[e]){const p=hwPt(cv,ev),d=s.draw;if(Math.hypot(p[0]-d.x[d.x.length-1],p[1]-d.y[d.y.length-1])<1)continue;d.x.push(p[0]);d.y.push(p[1]);d.t.push(Date.now()-s.t0);}hwDraw(s);});
-  const end=()=>{if(s.draw){s.strokes.push(s.draw);s.draw=null;hwDraw(s);}};
+  const end=()=>{s.erasing=false;if(s.draw){s.strokes.push(s.draw);s.acts.push({t:"add"});s.draw=null;hwDraw(s);}};
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
   return s;}
@@ -187,13 +192,14 @@ document.addEventListener("click",async e=>{const t=e.target;
     else if(a==="send"){const ta=sheet().querySelector(".shta");sendAsk(ta&&ta.value);}
     return;}
   const hb=t.closest&&t.closest(".hw [data-hw]");if(hb){const s=HW.get(hb.closest(".hw"));if(!s)return;const a=hb.dataset.hw;const ta=s.el.querySelector(".hwt");
-    if(a==="undo"){s.strokes.pop();hwDraw(s);}
-    else if(a==="clear"){s.strokes=[];s.t0=0;hwDraw(s);}
+    if(a==="undo"){const x=s.acts.pop();if(x&&x.t==="del")s.strokes.splice(Math.min(x.i,s.strokes.length),0,x.k);else if(x&&x.t==="clear")s.strokes=x.list;else s.strokes.pop();hwDraw(s);}
+    else if(a==="clear"){if(s.strokes.length)s.acts.push({t:"clear",list:s.strokes});s.strokes=[];hwDraw(s);}
+    else if(a==="erase"){s.erase=!s.erase;hb.classList.toggle("primary",s.erase);hb.textContent=s.erase?"🧽 Silgi açık":"🧽 Silgi";s.cv.style.cursor=s.erase?"cell":"crosshair";}
     else if(a==="rec"){if(!s.strokes.length){hwMsg(s,"Önce kutuya yaz.");return;}hb.disabled=true;hwMsg(s,"Tanınıyor…");
-      try{const txt=await recognize({strokes:s.strokes,w:s.w,h:s.h});ta.value=(ta.value.trim()?ta.value.trimEnd()+"\n":"")+txt;s.strokes=[];s.t0=0;hwDraw(s);hwMsg(s,"✓ Kontrol et, gerekirse düzelt, sonra “Notlara ekle”.");}
+      try{const txt=await recognize({strokes:s.strokes,w:s.w,h:s.h});ta.value=(ta.value.trim()?ta.value.trimEnd()+"\n":"")+txt;s.strokes=[];s.acts=[];s.t0=0;hwDraw(s);hwMsg(s,"✓ Kontrol et, gerekirse düzelt, sonra “Notlara ekle”.");}
       catch(err){hwMsg(s,err.message==="OFFLINE"?"İnternet yok. “El yazısı olarak ekle” ile kaydet; internet gelince notta “Yazıya çevir”e basarsın.":errMsg(err));}
       hb.disabled=false;}
-    else if(a==="raw"){if(!s.strokes.length){hwMsg(s,"Önce kutuya yaz.");return;}const c=cropInk(s.strokes);const pg=addItem({k:"i",...c,src:s.src},s.page);s.strokes=[];s.t0=0;hwDraw(s);if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
+    else if(a==="raw"){if(!s.strokes.length){hwMsg(s,"Önce kutuya yaz.");return;}const c=cropInk(s.strokes);const pg=addItem({k:"i",...c,src:s.src},s.page);s.strokes=[];s.acts=[];s.t0=0;hwDraw(s);if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
     else if(a==="tobox"){const txt=ta.value.trim();if(!txt){hwMsg(s,"Önce “Yazıya çevir”e bas.");return;}const rt=document.querySelector("#v-help .rtext");rt.value=(rt.value.trim()?rt.value.trimEnd()+"\n":"")+txt;ta.value="";hwMsg(s,"✓ Yukarıdaki kutuya aktarıldı.");}
     else if(a==="save"){const txt=ta.value.trim();if(!txt){hwMsg(s,s.strokes.length?"Önce “Yazıya çevir”e bas ya da “El yazısı olarak ekle”yi kullan.":"Eklenecek bir şey yok.");return;}
       const pg=addItem({k:"t",text:txt,src:s.src},s.page);ta.value="";if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
@@ -212,9 +218,13 @@ document.addEventListener("click",async e=>{const t=e.target;
     else if(a==="radd"){const ta=sec.querySelector(".rtext");const txt=ta.value.trim();if(!txt){sec.querySelector(".rmsg").textContent="Önce ne istediğini yaz.";return;}R.push({id:uid(),t:Date.now(),kind:window._rk||"eksik",text:txt});rsave();renderHelp();sec.querySelector(".rmsg").textContent="Kaydedildi ✓";}
     else if(a==="rdone"){const r=R.find(x=>x.id===nb.dataset.rid);if(r){r.done=!r.done;rsave();renderHelp();}}
     else if(a==="rdel"){if(confirm("Bu talep silinsin mi?")){R=R.filter(x=>x.id!==nb.dataset.rid);rsave();renderHelp();}}
-    else if(a==="rsend"){const txt=reqText(R.filter(r=>!r.done));const box=sec.querySelector(".rcopy");box.hidden=false;box.value=txt;
-      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{nb.textContent="Kopyalandı ✓ · sohbete yapıştır";}).catch(()=>{box.select();nb.textContent="Kutudaki metni kopyala, sonra sohbete yapıştır";});
+    else if(a==="rsend"){const list=R.filter(r=>!r.done&&!r.sent);if(!list.length)return;const txt=reqText(list);const now=Date.now();
+      const done=ok=>{list.forEach(r=>r.sent=now);rsave();renderHelp();const m=document.querySelector("#v-help .rmsg");if(m)m.textContent=ok?`✓ ${list.length} talep kopyalandı. Sohbete yapıştırıp gönder.`:"";
+        if(!ok){const b=document.querySelector("#v-help .rcopy");b.hidden=false;b.value=txt;b.select();if(m)m.textContent="Aşağıdaki metni kopyala, sohbete yapıştır.";}};
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>done(true)).catch(()=>done(false));
       window.open(SUPPORT_URL,"_blank");}
+    else if(a==="rresend"){const r=R.find(x=>x.id===nb.dataset.rid);if(r){delete r.sent;r.done=false;rsave();renderHelp();}}
+    else if(a==="rclear"){if(confirm("Gönderilen ve çözülen talepler silinsin mi?")){R=R.filter(r=>!r.done&&!r.sent);rsave();renderHelp();}}
     return;}
 });
 document.addEventListener("focusout",e=>{const el=e.target.closest&&e.target.closest("#v-notes .ntext[data-nid]");if(!el)return;const f=findItem(el.dataset.nid);if(!f)return;
