@@ -1,5 +1,5 @@
-const CACHE="yokdil-v24";
-const FILES=["./","./index.html","./data.js","./program.js","./notes.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const CACHE="yokdil-v25";
+const FILES=["./","./index.html","./data.js","./program.js","./notes.js","./dict.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 /* Sayfa ve kod dosyaları: internet varsa önce en yenisi (4 sn bekler), yoksa kayıtlı kopya.
