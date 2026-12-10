@@ -27,6 +27,10 @@ const css=`
 .nlink{position:absolute;right:12px;top:6px;border:0;background:none;color:var(--muted);font-size:.8rem;cursor:pointer}
 .nempty{color:var(--muted);font-style:italic}
 .hwbox{border:1px solid var(--line);border-radius:10px;background:var(--sheet) repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--line) 47px,var(--line) 48px);height:240px;overflow:hidden}
+.hwpal{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.hwcol{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.hwcol.on{outline:3px solid var(--scrub);outline-offset:2px;border-color:var(--sheet)}
+.hwcn{font-size:.85rem;color:var(--muted)}
 .hwc{width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
 .hwt{width:100%;margin-top:8px;font:1rem var(--f-ui);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);box-sizing:border-box}
 .hwrow{display:flex;margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center}
@@ -66,12 +70,12 @@ function addItem(it,pageId){const p=(pageId&&N.pages.find(x=>x.id===pageId))||to
   if(S.tab==="notes")render();return N.pages.indexOf(p)+1;}
 function findItem(id){for(const p of N.pages){const it=p.items.find(x=>x.id===id);if(it)return {p,it};}return null;}
 
-function svgOf(it){const d=it.strokes.map(s=>"M"+s.x.map((x,i)=>x+" "+s.y[i]).join("L")).join("");
-  return `<svg class="nink" viewBox="0 0 ${it.w} ${it.h}" style="max-width:${it.w}px"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+function svgOf(it){const g={};for(const k of it.strokes){const c=k.c||"currentColor";(g[c]=g[c]||[]).push("M"+k.x.map((x,i)=>x+" "+k.y[i]).join("L"));}
+  return `<svg class="nink" viewBox="0 0 ${it.w} ${it.h}" style="max-width:${it.w}px">${Object.entries(g).map(([c,d])=>`<path d="${d.join("")}" fill="none" stroke="${esc(c)}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`;}
 function itemHTML(it,print){const src=it.src?`<div class="nsrc">${esc(it.src.label||"")}${it.src.q?" · "+esc(it.src.q):""}</div>`:"";
   const del=print?"":`<button class="ndel" data-n="del" data-nid="${it.id}" title="Notu sil">✕</button>`;
   if(it.k==="i")return `<div class="nitem">${src}${svgOf(it)}${print?"":`<button class="btn small nirec" data-n="rec" data-nid="${it.id}">🔤 Yazıya çevir</button>`}${del}</div>`;
-  return `<div class="nitem">${src}<div class="ntext"${print?"":` contenteditable="true" data-nid="${it.id}"`}>${esc(it.text)}</div>${del}</div>`;}
+  return `<div class="nitem">${src}<div class="ntext"${it.c?` style="color:${esc(it.c)}"`:""}${print?"":` contenteditable="true" data-nid="${it.id}"`}>${esc(it.text)}</div>${del}</div>`;}
 function pageHTML(p,i,print){return `<article class="npage"><header class="nph">${esc(TRDATE(p.date))}</header><div class="npb">${p.items.length?p.items.map(it=>itemHTML(it,print)).join(""):`<p class="nempty">Bu sayfa henüz boş.</p>`}</div><footer class="npf">— ${i+1} —</footer>${print?"":`<button class="nlink" data-n="delpage">Sayfayı sil</button>`}</article>`;}
 
 function render(){const v=document.getElementById("v-notes");if(!v)return;ensurePage();const p=N.pages[N.cur],n=N.pages.length;
@@ -107,7 +111,10 @@ function renderHelp(){const v=document.getElementById("v-help");if(!v)return;con
 
 /* ---------- el yazısı kutusu ---------- */
 const HW=new WeakMap();let penSeen=false;
-function hwHTML(){return `<div class="hw"><div class="hwbox"><canvas class="hwc"></canvas></div>
+const HWC=[["","Siyah"],["#2563eb","Mavi"],["#dc2626","Kırmızı"],["#16a34a","Yeşil"],["#7c3aed","Mor"],["#ea580c","Turuncu"]];
+const hwCol=()=>{try{return localStorage.getItem("yk-hwcol")||"";}catch(e){return "";}};
+function hwPal(){const cur=hwCol();return `<div class="hwpal">${HWC.map(([c,n])=>`<button class="hwcol${c===cur?" on":""}" data-hw="col" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c||"var(--ink)"}"></button>`).join("")}<span class="hwcn">${(HWC.find(x=>x[0]===cur)||HWC[0])[1]}</span></div>`;}
+function hwHTML(){return `<div class="hw">${hwPal()}<div class="hwbox"><canvas class="hwc"></canvas></div>
   <div class="hwrow"><button class="btn small primary" data-hw="rec">🔤 Yazıya çevir</button><button class="btn small" data-hw="erase">🧽 Silgi</button><button class="btn small" data-hw="undo">↶ Geri al</button><button class="btn small" data-hw="clear">Temizle</button><button class="btn small" data-hw="raw">✍️ El yazısı olarak ekle</button></div>
   <textarea class="hwt" rows="3" placeholder="Tanınan metin burada çıkar. Düzeltebilir ya da klavyeyle de yazabilirsin."></textarea>
   <div class="hwrow"><button class="btn small primary" data-hw="save">📒 Notlara ekle</button><span class="hwmsg"></span></div></div>`;}
@@ -115,12 +122,12 @@ function hwErase(s,p){const R2=14*14;for(let i=s.strokes.length-1;i>=0;i--){cons
     for(let j=0;j<k.x.length;j++){const dx=k.x[j]-p[0],dy=k.y[j]-p[1];if(dx*dx+dy*dy<=R2){hit=true;break;}}
     if(hit){s.strokes.splice(i,1);s.acts.push({t:"del",i,k});}}hwDraw(s);}
 function hwPt(cv,e){const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10];}
-function hwInit(root,opt){const el=root.querySelector(".hw");const cv=el.querySelector("canvas");
-  const s={el,cv,strokes:[],acts:[],draw:null,t0:0,erase:false,erasing:false,src:opt.src||null,page:opt.page||null};HW.set(el,s);hwSize(s);
+function hwInit(root,opt){const el=root.querySelector(".hw");const cv=el.querySelector("canvas");{const t=el.querySelector(".hwt");if(t)t.style.color=hwCol()||"";}
+  const s={el,cv,strokes:[],acts:[],draw:null,t0:0,erase:false,erasing:false,color:hwCol(),src:opt.src||null,page:opt.page||null};HW.set(el,s);hwSize(s);
   cv.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")penSeen=true;if(e.pointerType==="touch"&&penSeen)return;
     e.preventDefault();e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}
     if(s.erase){s.erasing=true;hwErase(s,hwPt(cv,e));return;}
-    if(!s.t0)s.t0=Date.now();const p=hwPt(cv,e);s.draw={x:[p[0]],y:[p[1]],t:[Date.now()-s.t0]};hwDraw(s);});
+    if(!s.t0)s.t0=Date.now();const p=hwPt(cv,e);s.draw={x:[p[0]],y:[p[1]],t:[Date.now()-s.t0]};if(s.color)s.draw.c=s.color;hwDraw(s);});
   cv.addEventListener("pointermove",e=>{if(s.erasing){e.preventDefault();hwErase(s,hwPt(cv,e));return;}if(!s.draw)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of evs.length?evs:[e]){const p=hwPt(cv,ev),d=s.draw;if(Math.hypot(p[0]-d.x[d.x.length-1],p[1]-d.y[d.y.length-1])<1)continue;d.x.push(p[0]);d.y.push(p[1]);d.t.push(Date.now()-s.t0);}hwDraw(s);});
   const end=()=>{s.erasing=false;if(s.draw){s.strokes.push(s.draw);s.acts.push({t:"add"});s.draw=null;hwDraw(s);}};
@@ -129,12 +136,12 @@ function hwInit(root,opt){const el=root.querySelector(".hw");const cv=el.querySe
   return s;}
 function hwSize(s){const dpr=window.devicePixelRatio||1;s.w=s.cv.clientWidth;s.h=s.cv.clientHeight;s.cv.width=Math.round(s.w*dpr);s.cv.height=Math.round(s.h*dpr);hwDraw(s);}
 function hwDraw(s){const ctx=s.cv.getContext("2d"),dpr=window.devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,s.cv.width,s.cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";
-  for(const k of s.draw?[...s.strokes,s.draw]:s.strokes){ctx.beginPath();ctx.moveTo(k.x[0],k.y[0]);if(k.x.length===1)ctx.lineTo(k.x[0]+.1,k.y[0]+.1);for(let i=1;i<k.x.length;i++)ctx.lineTo(k.x[i],k.y[i]);ctx.stroke();}}
+  const ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";
+  for(const k of s.draw?[...s.strokes,s.draw]:s.strokes){ctx.strokeStyle=k.c||ink;ctx.beginPath();ctx.moveTo(k.x[0],k.y[0]);if(k.x.length===1)ctx.lineTo(k.x[0]+.1,k.y[0]+.1);for(let i=1;i<k.x.length;i++)ctx.lineTo(k.x[i],k.y[i]);ctx.stroke();}}
 window.addEventListener("resize",()=>{document.querySelectorAll(".hw").forEach(el=>{const s=HW.get(el);if(s&&s.cv.clientWidth&&s.cv.clientWidth!==s.w)hwSize(s);});});
 /* yazılan kısmı kırp: koordinatları sol üstten başlat */
 function cropInk(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(let i=0;i<s.x.length;i++){x0=Math.min(x0,s.x[i]);y0=Math.min(y0,s.y[i]);x1=Math.max(x1,s.x[i]);y1=Math.max(y1,s.y[i]);}
-  const P=8;return {w:Math.ceil(x1-x0+2*P),h:Math.ceil(y1-y0+2*P),strokes:strokes.map(s=>({x:s.x.map(v=>Math.round((v-x0+P)*10)/10),y:s.y.map(v=>Math.round((v-y0+P)*10)/10),t:s.t}))};}
+  const P=8;return {w:Math.ceil(x1-x0+2*P),h:Math.ceil(y1-y0+2*P),strokes:strokes.map(s=>({x:s.x.map(v=>Math.round((v-x0+P)*10)/10),y:s.y.map(v=>Math.round((v-y0+P)*10)/10),t:s.t,...(s.c?{c:s.c}:{})}))};}
 
 /* ---------- tanıma ---------- */
 async function recGoogle(o){if(!navigator.onLine)throw new Error("OFFLINE");const LH=48,lines={};
@@ -194,6 +201,8 @@ document.addEventListener("click",async e=>{const t=e.target;
   const hb=t.closest&&t.closest(".hw [data-hw]");if(hb){const s=HW.get(hb.closest(".hw"));if(!s)return;const a=hb.dataset.hw;const ta=s.el.querySelector(".hwt");
     if(a==="undo"){const x=s.acts.pop();if(x&&x.t==="del")s.strokes.splice(Math.min(x.i,s.strokes.length),0,x.k);else if(x&&x.t==="clear")s.strokes=x.list;else s.strokes.pop();hwDraw(s);}
     else if(a==="clear"){if(s.strokes.length)s.acts.push({t:"clear",list:s.strokes});s.strokes=[];hwDraw(s);}
+    else if(a==="col"){s.color=hb.dataset.c;try{localStorage.setItem("yk-hwcol",s.color);}catch(_){}s.el.querySelectorAll(".hwcol").forEach(b=>b.classList.toggle("on",b===hb));s.el.querySelector(".hwcn").textContent=hb.title;ta.style.color=s.color||"";
+      if(s.erase){s.erase=false;const eb=s.el.querySelector('[data-hw="erase"]');eb.classList.remove("primary");eb.textContent="🧽 Silgi";s.cv.style.cursor="crosshair";}}
     else if(a==="erase"){s.erase=!s.erase;hb.classList.toggle("primary",s.erase);hb.textContent=s.erase?"🧽 Silgi açık":"🧽 Silgi";s.cv.style.cursor=s.erase?"cell":"crosshair";}
     else if(a==="rec"){if(!s.strokes.length){hwMsg(s,"Önce kutuya yaz.");return;}hb.disabled=true;hwMsg(s,"Tanınıyor…");
       try{const txt=await recognize({strokes:s.strokes,w:s.w,h:s.h});ta.value=(ta.value.trim()?ta.value.trimEnd()+"\n":"")+txt;s.strokes=[];s.acts=[];s.t0=0;hwDraw(s);hwMsg(s,"✓ Kontrol et, gerekirse düzelt, sonra “Notlara ekle”.");}
@@ -202,7 +211,7 @@ document.addEventListener("click",async e=>{const t=e.target;
     else if(a==="raw"){if(!s.strokes.length){hwMsg(s,"Önce kutuya yaz.");return;}const c=cropInk(s.strokes);const pg=addItem({k:"i",...c,src:s.src},s.page);s.strokes=[];s.acts=[];s.t0=0;hwDraw(s);if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
     else if(a==="tobox"){const txt=ta.value.trim();if(!txt){hwMsg(s,"Önce “Yazıya çevir”e bas.");return;}const rt=document.querySelector("#v-help .rtext");rt.value=(rt.value.trim()?rt.value.trimEnd()+"\n":"")+txt;ta.value="";hwMsg(s,"✓ Yukarıdaki kutuya aktarıldı.");}
     else if(a==="save"){const txt=ta.value.trim();if(!txt){hwMsg(s,s.strokes.length?"Önce “Yazıya çevir”e bas ya da “El yazısı olarak ekle”yi kullan.":"Eklenecek bir şey yok.");return;}
-      const pg=addItem({k:"t",text:txt,src:s.src},s.page);ta.value="";if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
+      const it={k:"t",text:txt,src:s.src};if(s.color)it.c=s.color;const pg=addItem(it,s.page);ta.value="";if(S.tab!=="notes")hwMsg(s,`Eklendi ✓ (Notlar › sayfa ${pg})`);}
     return;}
   const nb=t.closest&&t.closest("#v-notes [data-n],#v-help [data-n]");if(nb){const a=nb.dataset.n;const sec=nb.closest("section");const rr=()=>sec.id==="v-help"?renderHelp():render();
     if(a==="prev"){N.cur--;nsave();render();}
@@ -212,7 +221,7 @@ document.addEventListener("click",async e=>{const t=e.target;
     else if(a==="delpage"){const p=N.pages[N.cur];if(p&&(!p.items.length||confirm("Bu sayfadaki tüm notlar silinsin mi?"))){N.pages.splice(N.cur,1);N.cur=Math.max(0,N.cur-1);nsave();render();}}
     else if(a==="del"){const f=findItem(nb.dataset.nid);if(f&&confirm("Bu not silinsin mi?")){f.p.items=f.p.items.filter(x=>x!==f.it);nsave();render();}}
     else if(a==="rec"){const f=findItem(nb.dataset.nid);if(!f)return;nb.disabled=true;nb.textContent="Tanınıyor…";
-      try{const txt=await recognize(f.it);f.it.k="t";f.it.text=txt;delete f.it.strokes;delete f.it.w;delete f.it.h;nsave();render();}
+      try{const txt=await recognize(f.it);const fc=(f.it.strokes.find(k=>k.c)||{}).c;if(fc)f.it.c=fc;f.it.k="t";f.it.text=txt;delete f.it.strokes;delete f.it.w;delete f.it.h;nsave();render();}
       catch(err){alert(err.message==="OFFLINE"?"İnternet yok; internet gelince tekrar dene.":errMsg(err));nb.disabled=false;nb.textContent="🔤 Yazıya çevir";}}
     else if(a==="rkind"){window._rk=nb.dataset.k;sec.querySelectorAll('[data-n="rkind"]').forEach(b=>b.classList.toggle("primary",b===nb));}
     else if(a==="radd"){const ta=sec.querySelector(".rtext");const txt=ta.value.trim();if(!txt){sec.querySelector(".rmsg").textContent="Önce ne istediğini yaz.";return;}R.push({id:uid(),t:Date.now(),kind:window._rk||"eksik",text:txt});rsave();renderHelp();sec.querySelector(".rmsg").textContent="Kaydedildi ✓";}
