@@ -180,9 +180,17 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .tag{display:inline-block;font:600 .68rem var(--f-ui);border-radius:999px;padding:2px 8px;background:var(--scrub-soft);color:var(--scrub);margin-left:6px;vertical-align:1px}
 .tag.d{background:var(--ok-soft);color:var(--ok)}
 .wkb{border-top:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.drw{background:var(--sheet);border:1px solid var(--line);border-radius:10px}
+.drw>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.drw>summary::-webkit-details-marker{display:none}
+.drw>summary .chev{transition:transform .15s;color:var(--scrub);font-size:1.1rem}
+.drw[open]>summary .chev{transform:rotate(180deg)}
+.drw[open]>summary{border-bottom:1px solid var(--line)}
+.drwb{display:flex;flex-direction:column;gap:8px;padding:10px}
+.drw.panel{padding:0}.drw.panel>table{margin:6px 12px 12px;width:calc(100% - 24px)}
 .litem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
-.litem .tt{font-weight:600}
-.litem .s2{font-size:.78rem;color:var(--muted)}
+.litem .tt,.drw>summary .tt{font-weight:600}
+.litem .s2,.drw>summary .s2{font-size:.78rem;color:var(--muted)}
 .lesson{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,4vw,32px);margin-top:10px}
 .lesson h2{font-family:var(--f-read);font-weight:600;font-size:1.45rem;margin:4px 0 10px}
 .lesson h4{font-family:var(--f-read);font-size:1.15rem;margin:20px 0 6px;color:var(--scrub)}
@@ -681,20 +689,28 @@ function renderProg(){
     if(open===w.n){h.push(`<div class="wkb">`);
       if(w.note)h.push(`<div class="hint" style="margin:0">📌 ${esc(w.note)}</div>`);
       h.push(`<div class="pbar"><i style="width:${Math.min(100,sv/Math.max(1,w.target)*100)}%"></i></div>`);
+      const nxt=nextStep();const nxId=nxt?(nxt.wexam?"W"+w.n:nxt.l.id):null;
       for(const l of w.lessons||[]){const ld=!!S.prog.lessons[l.id];const st=lessonStatus(l);const lk=lockedBy(l);
+        const req=(l.tests||[]).filter(t=>!t.pool),dn=req.filter(t=>{const r=S.prog.tests[t.id];return r&&r.t>=liveN(t);}).length;
+        h.push(drwOpen("L:"+l.id,nxId===l.id||(st.code==="rem"&&!l.free),`<div class="tt">${lk?"🔒 ":l.cjSet?"":l.free?"🔗 ":"📘 "}${esc(l.title)}</div><div class="s2">${dn}/${req.length} test bitti · ${st.label}</div>`));
         h.push(`<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">${lk?"🔒":"📘"} ${esc(l.title)}</div><div class="s2">${(l.tests||[]).length} test · ${(l.words||[]).length} kelime · ${st.label}</div></div><span class="badge">${ld?"Okundu ✓":""}</span></button>`);
         if(st.code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">${l.free?"🔁 Pekiştirme testi (önerilen)":"⚠️ Takviye testi (zorunlu)"}</div><div class="s2">${esc(st.detail)}</div></div><span class="badge">${(S.prog.rem["R:"+l.id]&&S.prog.rem["R:"+l.id].n)||0} çözüldü</span></button>`);
         if(needsReview(l))h.push(`<button class="litem" data-ptest="V:${esc(l.id)}"><div><div class="tt">🔁 Önceki konuların tekrar testi</div><div class="s2">20 soru · önceki derslerden karışık</div></div></button>`);
         for(const t of l.tests||[]){const r=S.prog.tests[t.id];
-          h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}}
+          h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
+        h.push(`</div></details>`);}
       if(!nl)h.push(`<div class="empty">Bu haftanın dersleri Claude ile çalıştıkça buraya eklenecek.</div>`);
-      h.push(weekExamBlock(w));
+      {const wb=weekExamBlock(w);if(wb)h.push(drwOpen("W:"+w.n,nxId==="W"+w.n,`<div class="tt">🏁 Hafta ${w.n} genel testi</div><div class="s2">${weekExamOpen(w)?Object.keys(S.prog.tests).filter(k=>k.startsWith("W:"+w.n+":")).length+"/"+weekParts(w)+" bölüm bitti":"🔒 haftanın testleri bitince açılır"}</div>`)+wb+`</div></details>`);}
       h.push(`<div class="row"><button class="btn small${isDone?" primary":""}" data-wkdone="${w.n}">${isDone?"Hafta bitti ✓":"Haftayı bitirdim"}</button></div></div>`);}
     h.push(`</div>`);}
   h.push(`<p class="hint" style="text-align:center;margin:6px 0 0">Uygulama sürümü: ${esc(P.version||"-")} · ${P.weeks.reduce((a,w)=>a+testsOf(w).reduce((x,t)=>x+t.questions.length,0),0)} soru yüklü</p>`);
-  if(P.daily&&P.daily.length)h.push(`<div class="panel"><h3>Günlük plan (4 saat)</h3><table class="dtable">${P.daily.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b><br><span class="hint" style="margin:0">${esc(r[2])}</span></td></tr>`).join("")}</table></div>`);
+  if(P.daily&&P.daily.length)h.push(`<details class="drw panel" data-drw="daily"${S.prog.drw&&S.prog.drw.daily?" open":""}><summary><div class="tt"><b>Günlük plan (4 saat)</b></div><span class="chev">▾</span></summary><table class="dtable">${P.daily.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b><br><span class="hint" style="margin:0">${esc(r[2])}</span></td></tr>`).join("")}</table></details>`);
   el.innerHTML=h.join("");renderInkbar();
+  el.querySelectorAll("details[data-drw]>summary").forEach(sm=>sm.addEventListener("click",()=>{const d=sm.parentElement;S.prog.drw=S.prog.drw||{};S.prog.drw[d.dataset.drw]=!d.open;save();}));
 }
+/* çekmece: kayıtlı durum yoksa varsayılan (sıradaki ders açık) */
+function drwOpen(id,def,head){const m=S.prog.drw||{};const o=id in m?m[id]:def;
+  return `<details class="drw" data-drw="${esc(id)}"${o?" open":""}><summary><div>${head}</div><span class="chev">▾</span></summary><div class="drwb">`;}
 function renderLesson(el){
   const f=findLesson(progLesson);if(!f){progLesson=null;renderProg();return;}
   const {w,l}=f;const ld=!!S.prog.lessons[l.id];const ws=(l.words||[]).filter(k=>BANK[k]);

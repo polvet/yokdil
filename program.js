@@ -1,7 +1,7 @@
 /* YÖKDİL çalışma programı — dersler ve testler.
    Yeni ders/test eklemek için ilgili haftanın "lessons" dizisine eklenir. */
 window.YK_PROG={
-version:"30 · 12 Ara 2026",
+version:"31 · 12 Ara 2026",
 exam:"2027-02-28",
 examName:"YÖKDİL/1 · Sağlık Bilimleri",
 goal:70,
