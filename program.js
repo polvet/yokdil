@@ -1,7 +1,7 @@
 /* YÖKDİL çalışma programı — dersler ve testler.
    Yeni ders/test eklemek için ilgili haftanın "lessons" dizisine eklenir. */
 window.YK_PROG={
-version:"29 · 10 Ara 2026",
+version:"30 · 12 Ara 2026",
 exam:"2027-02-28",
 examName:"YÖKDİL/1 · Sağlık Bilimleri",
 goal:70,
@@ -290,3 +290,22 @@ weeks:[
     ]}
  ]}
 ]};
+
+/* Bağlaç (anlam) soruları: zaman testlerinde yer alır ama sayılmaz, eşiği/kilidi etkilemez.
+   Uygulama bunları her haftada "🔗 Bağlaç soruları" adlı isteğe bağlı derse taşır.
+   Yeni derslerde bağlacın ANLAMINI bilmeyi gerektiren sorulara doğrudan cj:1 yazılabilir.
+   Bu listeye ekleme yalnızca SONA yapılır (sıra değişirse kayıtlı cevaplar karışır). */
+window.YK_CJ={
+ "h1t6":[10,11,13,14,15,16,17,19],
+ "h1t10":[12,13,15,16,17,18,19,20,23,24],
+ "h1t11":[22,23],
+ "h1t12":[21],
+ "h1d2t2":[17,18],
+ "h1d2t5":[12,13,14,15],
+ "h1d2t10":[12,13,14,15,16,18],
+ "h1d2t11":[18,19],
+ "h1d2t12":[18,19],
+ "h1d3t8":[2,6,8,11,12,14,19],
+ "h1d3t11":[22,23],
+ "h1d3t12":[22]
+};
