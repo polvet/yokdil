@@ -1,7 +1,7 @@
 /* YÖKDİL çalışma programı — dersler ve testler.
    Yeni ders/test eklemek için ilgili haftanın "lessons" dizisine eklenir. */
 window.YK_PROG={
-version:"32 · 13 Ara 2026",
+version:"33 · 15 Ara 2026",
 exam:"2027-02-28",
 examName:"YÖKDİL/1 · Sağlık Bilimleri",
 goal:70,
@@ -203,13 +203,70 @@ weeks:[
 <p><span lang="en">when, as soon as, until, before, after, once, while, if, unless</span> ile başlayan yan cümlede gelecek anlamı için <b>will kullanılmaz</b>; <b>Present Simple</b> kullanılır:</p>
 <p class="ex">✅ <i lang="en">When the results <b>come</b> out, I will call you.</i><br>❌ <i lang="en">When the results will come out, …</i></p>
 
-<h4>6) Akademik metinlerde gelecek</h4>
+<h4>6) Akademik metinlerde gelecek: "be … to" kalıpları ⭐</h4>
+<p>YÖKDİL metinleri bilimsel makalelerden alınır ve makalelerde gelecek çoğu zaman <b>will</b> ile değil, bu kalıplarla anlatılır. Hepsinin ortak yapısı aynı:</p>
+<p class="ex" style="text-align:center"><b>özne + am/is/are + kalıp + to + yalın fiil</b></p>
+
+<p><b>a) Beklenti ve tahmin bildirenler (edilgen: "…mesi bekleniyor / …eceği tahmin ediliyor")</b></p>
+<table class="tbl">
+<tr><th>Kalıp</th><th>Türkçesi</th><th>Örnek</th></tr>
+<tr><td><b lang="en">be expected to</b></td><td>…mesi bekleniyor</td><td><span lang="en">The number of cases <b>is expected to decrease</b> in spring.</span><br>Vaka sayısının ilkbaharda azalması bekleniyor.</td></tr>
+<tr><td><b lang="en">be predicted to</b></td><td>…eceği öngörülüyor</td><td><span lang="en">Antibiotic resistance <b>is predicted to become</b> a major menace.</span><br>Antibiyotik direncinin büyük bir tehdit hâline geleceği öngörülüyor.</td></tr>
+<tr><td><b lang="en">be projected to</b></td><td>…eceği tahmin ediliyor (rakamsal)</td><td><span lang="en">Demand for honey <b>is projected to rise</b> by 5% a year.</span><br>Bal talebinin yılda %5 artacağı tahmin ediliyor.</td></tr>
+<tr><td><b lang="en">be estimated to</b></td><td>…eceği tahmin ediliyor</td><td><span lang="en">The outbreak <b>is estimated to cost</b> farmers millions.</span><br>Salgının çiftçilere milyonlara mal olacağı tahmin ediliyor.</td></tr>
+<tr><td><b lang="en">be thought / believed to</b></td><td>…eceği düşünülüyor / sanılıyor</td><td><span lang="en">The new drug <b>is believed to reduce</b> mortality.</span><br>Yeni ilacın ölüm oranını azaltacağı düşünülüyor.</td></tr>
+</table>
+<p>⚠️ <b>Etken mi, edilgen mi?</b> Beklentiyi <b>insanlar</b> yapar; vakalar, ilaçlar, fiyatlar bir şey beklemez. Bu yüzden özne insan değilse kalıp <b>edilgendir</b>:</p>
+<p class="ex">✅ <i lang="en">Prices <b>are expected</b> to rise.</i> (Fiyatların artması bekleniyor.)<br>❌ <i lang="en">Prices <b>expect</b> to rise.</i><br>
+Özne insansa etken olabilir: <i lang="en"><b>Experts expect</b> prices to rise.</i> (Uzmanlar fiyatların artmasını bekliyor.)</p>
+
+<p><b>b) Olasılık bildirenler ("…mesi muhtemel / kesin")</b></p>
+<table class="tbl">
+<tr><th>Kalıp</th><th>Türkçesi</th><th>Örnek</th></tr>
+<tr><td><b lang="en">be likely to</b></td><td>…mesi muhtemel</td><td><span lang="en">Elderly patients <b>are likely to develop</b> complications.</span><br>Yaşlı hastalarda komplikasyon gelişmesi muhtemel.</td></tr>
+<tr><td><b lang="en">be unlikely to</b></td><td>…mesi olası değil</td><td><span lang="en">The virus <b>is unlikely to spread</b> to humans.</span><br>Virüsün insanlara yayılması olası değil.</td></tr>
+<tr><td><b lang="en">be bound to / be certain to / be sure to</b></td><td>kesinlikle …ecek, …mesi kaçınılmaz</td><td><span lang="en">Without treatment, the condition <b>is bound to deteriorate</b>.</span><br>Tedavi olmazsa durumun kötüleşmesi kaçınılmaz.</td></tr>
+</table>
+<p>Aynı anlam <b lang="en">It is likely that …</b> ile de kurulur: <i lang="en">It is likely that the colony will die.</i> = <i lang="en">The colony is likely to die.</i> (Koloninin ölmesi muhtemel.)</p>
+<p><b lang="en">There is likely to be</b> + isim: <i lang="en">There <b>is likely to be</b> a shortage of vaccines.</i> (Aşı eksikliği olması muhtemel.)</p>
+
+<p><b>c) Plan ve program bildirenler</b></p>
+<table class="tbl">
+<tr><th>Kalıp</th><th>Türkçesi</th><th>Örnek</th></tr>
+<tr><td><b lang="en">be due to</b> + fiil</td><td>…mesi planlanıyor / …mesi gerekiyor</td><td><span lang="en">The results <b>are due to be published</b> in March.</span><br>Sonuçların Mart'ta yayımlanması planlanıyor.</td></tr>
+<tr><td><b lang="en">be scheduled to</b></td><td>…mesi planlanmış (takvime bağlı)</td><td><span lang="en">The surgery <b>is scheduled to take place</b> on Monday.</span><br>Ameliyatın pazartesi yapılması planlanıyor.</td></tr>
+<tr><td><b lang="en">be set to</b></td><td>…mek üzere, …mesi bekleniyor (haber dili)</td><td><span lang="en">The ministry <b>is set to implement</b> new rules.</span><br>Bakanlık yeni kuralları uygulamaya hazırlanıyor.</td></tr>
+<tr><td><b lang="en">be to</b> (resmî)</td><td>…ecek (resmî karar)</td><td><span lang="en">All dogs <b>are to be vaccinated</b> before June.</span><br>Tüm köpekler Haziran'dan önce aşılanacak.</td></tr>
+</table>
+
+<p><b>d) Çok yakın gelecek</b></p>
+<table class="tbl">
+<tr><th>Kalıp</th><th>Türkçesi</th><th>Örnek</th></tr>
+<tr><td><b lang="en">be about to</b> + fiil</td><td>…mek üzere (birazdan)</td><td><span lang="en">The cow <b>is about to give</b> birth.</span><br>İnek doğurmak üzere.</td></tr>
+<tr><td><b lang="en">be on the point / verge of</b> + <b>-ing</b></td><td>…mek üzere, …menin eşiğinde</td><td><span lang="en">Some bee species <b>are on the verge of disappearing</b>.</span><br>Bazı arı türleri yok olmanın eşiğinde.</td></tr>
+</table>
+
+<p><b>e) Olumsuz ve soru biçimleri</b></p>
 <ul>
-<li><b lang="en">be expected to</b> (…mesi bekleniyor), <b lang="en">be likely / unlikely to</b> (…mesi muhtemel / olası değil)</li>
-<li><b lang="en">be due to</b>, <b lang="en">be scheduled to</b> (…mesi planlanıyor), <b lang="en">be about to</b> (…mek üzere)</li>
-<li><b lang="en">be projected / predicted / estimated to</b> (…eceği öngörülüyor / tahmin ediliyor)</li>
-<li>Hepsinden sonra: <b>to + yalın fiil</b> → <i lang="en">Cases <b>are expected to rise</b>.</i></li>
+<li>Olumsuz: <i lang="en">The drug <b>is not expected to</b> cause side effects.</i> (İlacın yan etki yapması beklenmiyor.)</li>
+<li>Soru: <i lang="en"><b>Is</b> the vaccine <b>likely to</b> be available next year?</i> (Aşının gelecek yıl piyasada olması muhtemel mi?)</li>
+<li>Geçmiş: <i lang="en">The trial <b>was expected to</b> end in 2025, but it was delayed.</i> (Denemenin 2025'te bitmesi bekleniyordu ama ertelendi.)</li>
 </ul>
+
+<p><b>f) Kalıptan sonra edilgen: to be + V3</b></p>
+<p class="ex"><i lang="en">The new hospital <b>is expected to be opened</b> next year.</i> — Yeni hastanenin gelecek yıl açılması bekleniyor.<br>
+<i lang="en">More data <b>are likely to be collected</b>.</i> — Daha fazla veri toplanması muhtemel.</p>
+
+<p><b>⚠️ Sınavda sık çıkan tuzaklar</b></p>
+<table class="tbl">
+<tr><th>Doğru</th><th>Yanlış / karıştırılan</th></tr>
+<tr><td><span lang="en">is <b>likely</b> to rise</span> (muhtemel)</td><td><span lang="en">is <b>like</b> to rise</span> ❌ (like = gibi, sevmek)</td></tr>
+<tr><td><span lang="en">The project <b>is due to</b> finish in May.</span> (planlanıyor, + fiil)</td><td><span lang="en">The delay was <b>due to</b> the outbreak.</span> (nedeniyle, + isim) → iki ayrı anlam!</td></tr>
+<tr><td><span lang="en">is expected <b>to rise</b></span></td><td><span lang="en">is expected <b>rise / rising</b></span> ❌ ("to" + yalın fiil şart)</td></tr>
+<tr><td><span lang="en">is <b>about to</b> start</span> (…mek üzere)</td><td><span lang="en">is <b>about</b> the disease</span> (hakkında) → farklı anlam</td></tr>
+</table>
+
+<p><b>📝 Çeviri ipucu:</b> Türkçede "…mesi bekleniyor / …mesi muhtemel / …eceği tahmin ediliyor" görürsen İngilizce şıkta <b>be + expected / likely / predicted + to</b> ara. Tersinden çevirirken de İngilizcedeki özneyi Türkçede "…<b>nin</b> …mesi" yapısına çevir: <i lang="en">Cases are expected to rise</i> → "Vaka<b>ların</b> art<b>ması</b> bekleniyor."</p>
 
 <h4>💡 YÖKDİL taktiği</h4>
 <p>Boşluk <span lang="en">when / if / as soon as / until</span> ile başlayan kısımdaysa <b>will'li şıkları hemen ele</b>. Boşluktan sonra <span lang="en">to</span> varsa ya da şıkta <span lang="en">expected / likely</span> geçiyorsa, kalıbın <b>be … to + yalın fiil</b> olduğunu kontrol et.</p>
