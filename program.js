@@ -1,7 +1,7 @@
 /* YÖKDİL çalışma programı — dersler ve testler.
    Yeni ders/test eklemek için ilgili haftanın "lessons" dizisine eklenir. */
 window.YK_PROG={
-version:"33 · 15 Ara 2026",
+version:"34 · 15 Ara 2026",
 exam:"2027-02-28",
 examName:"YÖKDİL/1 · Sağlık Bilimleri",
 goal:70,
@@ -39,6 +39,52 @@ weeks:[
 <h4>3) ⚠️ Tuzak: Durum fiilleri (stative verbs)</h4>
 <p>Bu fiiller <b>-ing almaz</b>; "şu an" anlamında bile geniş zamanda kalır:<br><b lang="en">contain, consist of, know, believe, need, seem, depend on, belong</b></p>
 <p class="ex">✅ <i lang="en">Honey <b>contains</b> sugars.</i> &nbsp; ❌ <i lang="en">Honey is containing sugars.</i></p>
+
+<p><b>Tam liste (sınavda çıkanlar):</b></p>
+<table class="tbl">
+<tr><th>Grup</th><th>Fiiller</th></tr>
+<tr><td>Sahip olma, içerme</td><td><span lang="en">have (sahip olmak), own, belong to, contain, include, consist of, comprise, lack</span></td></tr>
+<tr><td>Düşünme, bilme</td><td><span lang="en">know, believe, think (= sanmak), understand, realise, remember, forget, mean, doubt</span></td></tr>
+<tr><td>İsteme, duygu</td><td><span lang="en">want, need, prefer, like, love, hate</span></td></tr>
+<tr><td>Görünme, ilgi</td><td><span lang="en">seem, appear (= görünmek), resemble, depend on, refer to, matter, cost, weigh</span></td></tr>
+</table>
+<p>⚠️ <b lang="en">have</b> "sahip olmak" ise -ing almaz (<i lang="en">Honey <b>has</b> antibacterial properties.</i>), ama "yemek, geçirmek, olmak" anlamında alır: <i lang="en">We <b>are having</b> lunch.</i> · <i lang="en">She <b>is having</b> surgery today.</i> Aynı şekilde <b lang="en">think</b> "sanmak" ise -ing almaz, "düşünüp taşınmak" ise alır: <i lang="en">I <b>am thinking</b> about a PhD.</i></p>
+<h4>4) ⭐ Özne-fiil uyumu (testlerde en çok soru buradan)</h4>
+<p>Fiile <b>-s</b> gelip gelmeyeceğine, ya da <b>is/are, has/have, does/do</b> seçimine öznenin <b>tekil mi çoğul mu</b> olduğu karar verir. YÖKDİL'de özne genellikle uzun olur; asıl özneyi bulman gerekir.</p>
+<table class="tbl">
+<tr><th>Kural</th><th>Örnek</th></tr>
+<tr><td><b>Asıl özneyi bul</b>, araya giren "of …, in …" kısmına aldanma</td><td><span lang="en">The incidence of rabies in humans <b>is</b> low.</span><br>İnsanlarda kuduz görülme sıklığı düşüktür. (asıl özne: incidence → tekil)</td></tr>
+<tr><td><b lang="en">the number of</b> + çoğul isim → <b>tekil</b> fiil<br><b lang="en">a number of</b> (= birçok) → <b>çoğul</b> fiil</td><td><span lang="en">The number of cases <b>is</b> rising.</span> (Vaka sayısı artıyor.)<br><span lang="en">A number of patients <b>have</b> recovered.</span> (Birçok hasta iyileşti.)</td></tr>
+<tr><td><b lang="en">each / every / everyone / nobody / neither of / either of</b> → <b>tekil</b></td><td><span lang="en">Each worker bee <b>lives</b> a few weeks.</span><br><span lang="en">Neither of the treatments <b>works</b>.</span></td></tr>
+<tr><td><b lang="en">neither … nor / either … or / not only … but also</b> → fiil <b>yakındaki</b> özneye uyar</td><td><span lang="en">Neither the vaccine nor the <b>antibiotics are</b> effective.</span><br><span lang="en">Neither the antibiotics nor the <b>vaccine is</b> effective.</span></td></tr>
+<tr><td><b lang="en">most of / some of / all of / the majority of</b> → arkasındaki isme bak</td><td><span lang="en">Most of the colonies <b>are</b> infested.</span> (çoğul isim → çoğul)<br><span lang="en">Most of the research <b>focuses</b> on venom.</span> (sayılamaz → tekil)</td></tr>
+<tr><td>Sayılamayan isimler <b>tekil</b>: <span lang="en">research, evidence, information, equipment, advice, honey, water</span></td><td><span lang="en">The evidence <b>suggests</b> that …</span> · <span lang="en">An increasing body of evidence <b>shows</b> …</span></td></tr>
+<tr><td>Sonu -s ile bitmeyen ama <b>çoğul</b> olanlar: <span lang="en">people, bacteria, data (akademik), cattle, police</span></td><td><span lang="en">Bacteria <b>develop</b> resistance.</span> · <span lang="en">People <b>use</b> antibiotics.</span></td></tr>
+<tr><td><b lang="en">who / which / that</b>'ten sonraki fiil, önündeki isme uyar</td><td><span lang="en">the number of people who <b>use</b> antibiotics</span> (who → people → çoğul)<br><span lang="en">the enzyme which <b>occurs</b> in tears</span> (which → enzyme → tekil)</td></tr>
+<tr><td><b lang="en">there is</b> + tekil / sayılamaz · <b lang="en">there are</b> + çoğul</td><td><span lang="en">There <b>is</b> a shortage of nurses.</span> · <span lang="en">There <b>are</b> two clinics.</span></td></tr>
+<tr><td>Kurum ve ekip adları genellikle <b>tekil</b></td><td><span lang="en">The research team <b>consists</b> of five vets.</span> · <span lang="en">WHO <b>recommends</b> …</span></td></tr>
+</table>
+
+<h4>5) -s takısının yazımı</h4>
+<ul>
+<li>Çoğu fiil: <span lang="en">work → works, produce → produces</span></li>
+<li>-s, -sh, -ch, -x, -o ile bitenler → <b>-es</b>: <span lang="en">pass → passes, wash → washes, reach → reaches, go → goes, do → does</span></li>
+<li>Sessiz harf + y → <b>-ies</b>: <span lang="en">study → studies, carry → carries</span> (ama ünlü + y: <span lang="en">play → plays</span>)</li>
+<li>have → <b>has</b></li>
+</ul>
+
+<h4>6) Soru ve olumsuzda dikkat</h4>
+<p><b lang="en">do / does / don't / doesn't</b>'tan sonra fiil <b>yalın</b> kalır; -s bir kez, yardımcı fiile gelir:</p>
+<p class="ex">✅ <i lang="en">Does the test <b>detect</b> the virus?</i> ❌ <i lang="en">Does the test detects …?</i><br>
+✅ <i lang="en">The drug <b>doesn't work</b>.</i> ❌ <i lang="en">The drug doesn't works.</i><br>
+Soru kelimesiyle: <i lang="en">What <b>does</b> "MRSA" <b>stand for</b>?</i> ("MRSA" neyin kısaltmasıdır?) · <i lang="en">How often <b>do</b> you <b>feed</b> the bees?</i></p>
+
+<h4>7) Daha fazla sinyal kelime</h4>
+<table class="tbl">
+<tr><th>Present Simple</th><th>Present Continuous</th></tr>
+<tr><td><span lang="en">always, usually, often, sometimes, rarely, seldom, never, every year, once a week, in general, as a rule, typically</span></td><td><span lang="en">now, right now, currently, at present, at the moment, these days, nowadays, today, increasingly, day by day, more and more, Look! / Listen!</span></td></tr>
+</table>
+<p><b lang="en">As</b> + Present Simple = "…dıkça": <i lang="en">As temperatures <b>rise</b>, ticks <b>are spreading</b> north.</i> (Sıcaklıklar arttıkça keneler kuzeye yayılıyor.)</p>
 
 <h4>💡 YÖKDİL taktiği</h4>
 <p>Dilbilgisi sorusunda önce boşluğun çevresindeki <b>zaman zarfını</b> bul (<span lang="en">currently, generally, these days</span>…); çoğu zaman cevabı o söyler. Sonra öznenin <b>tekil mi çoğul mu</b> olduğuna bak (<span lang="en">is/are</span>, -s). Dikkat: <i lang="en">the number of …</i> her zaman tekil fiil alır.</p>
@@ -85,7 +131,7 @@ weeks:[
 <li>Soru: <b lang="en">Did</b> + özne + yalın fiil → <span lang="en">Did the treatment work?</span></li>
 <li><span lang="en">be</span> fiili: <b lang="en">was</b> (I / he / she / it), <b lang="en">were</b> (you / we / they / çoğul)</li>
 </ul>
-<p class="ex"><i lang="en">Fleming <b>discovered</b> penicillin in 1928.</i> — Fleming penisilini 1928'de keşfetti.<br><i lang="en">The results <b>were</b> surprising.</i> — Sonuçlar şaşırtıcıydı.</p>
+<p class="ex"><i lang="en">Fleming <b>discovered</b> penicillin in 1928.</i> — Fleming penisilini 1928'de keşfetti.<br><i lang="en">The results <b>were</b> surprising.</i> — Sonuçlar şaşırtıcıydı.</p><details><summary><b>📋 Sınavda çıkan düzensiz fiiller tablosu (50 fiil, V1 – V2 – V3)</b></summary><p class="hint">V2 Past Simple için, V3 perfect zamanlar ve edilgen için lazım. Dikkat: <span lang="en">lay</span> (bırakmak) ile <span lang="en">lie</span> (uzanmak) karışır; <span lang="en">lie</span>'ın V2'si <span lang="en">lay</span>'dir.</p><table class="tbl"><tr><th>V1</th><th>V2</th><th>V3</th><th>Türkçe</th></tr><tr><td lang="en"><b>begin</b></td><td lang="en">began</td><td lang="en">begun</td><td>başlamak</td></tr><tr><td lang="en"><b>become</b></td><td lang="en">became</td><td lang="en">become</td><td>olmak, hâline gelmek</td></tr><tr><td lang="en"><b>bite</b></td><td lang="en">bit</td><td lang="en">bitten</td><td>ısırmak</td></tr><tr><td lang="en"><b>bleed</b></td><td lang="en">bled</td><td lang="en">bled</td><td>kanamak</td></tr><tr><td lang="en"><b>break (out)</b></td><td lang="en">broke</td><td lang="en">broken</td><td>kırmak; (salgın) patlak vermek</td></tr><tr><td lang="en"><b>bring</b></td><td lang="en">brought</td><td lang="en">brought</td><td>getirmek</td></tr><tr><td lang="en"><b>buy</b></td><td lang="en">bought</td><td lang="en">bought</td><td>satın almak</td></tr><tr><td lang="en"><b>catch</b></td><td lang="en">caught</td><td lang="en">caught</td><td>yakalamak; (hastalık) kapmak</td></tr><tr><td lang="en"><b>choose</b></td><td lang="en">chose</td><td lang="en">chosen</td><td>seçmek</td></tr><tr><td lang="en"><b>cut</b></td><td lang="en">cut</td><td lang="en">cut</td><td>kesmek</td></tr><tr><td lang="en"><b>do</b></td><td lang="en">did</td><td lang="en">done</td><td>yapmak</td></tr><tr><td lang="en"><b>drink</b></td><td lang="en">drank</td><td lang="en">drunk</td><td>içmek</td></tr><tr><td lang="en"><b>drive</b></td><td lang="en">drove</td><td lang="en">driven</td><td>sürmek</td></tr><tr><td lang="en"><b>eat</b></td><td lang="en">ate</td><td lang="en">eaten</td><td>yemek</td></tr><tr><td lang="en"><b>fall</b></td><td lang="en">fell</td><td lang="en">fallen</td><td>düşmek</td></tr><tr><td lang="en"><b>feed</b></td><td lang="en">fed</td><td lang="en">fed</td><td>beslemek</td></tr><tr><td lang="en"><b>feel</b></td><td lang="en">felt</td><td lang="en">felt</td><td>hissetmek</td></tr><tr><td lang="en"><b>find</b></td><td lang="en">found</td><td lang="en">found</td><td>bulmak</td></tr><tr><td lang="en"><b>give</b></td><td lang="en">gave</td><td lang="en">given</td><td>vermek</td></tr><tr><td lang="en"><b>go</b></td><td lang="en">went</td><td lang="en">gone</td><td>gitmek</td></tr><tr><td lang="en"><b>grow</b></td><td lang="en">grew</td><td lang="en">grown</td><td>büyümek, yetiştirmek</td></tr><tr><td lang="en"><b>have</b></td><td lang="en">had</td><td lang="en">had</td><td>sahip olmak; geçirmek</td></tr><tr><td lang="en"><b>hear</b></td><td lang="en">heard</td><td lang="en">heard</td><td>duymak</td></tr><tr><td lang="en"><b>hold</b></td><td lang="en">held</td><td lang="en">held</td><td>tutmak, düzenlemek</td></tr><tr><td lang="en"><b>keep</b></td><td lang="en">kept</td><td lang="en">kept</td><td>tutmak, saklamak</td></tr><tr><td lang="en"><b>know</b></td><td lang="en">knew</td><td lang="en">known</td><td>bilmek</td></tr><tr><td lang="en"><b>lay</b></td><td lang="en">laid</td><td lang="en">laid</td><td>(yumurta) bırakmak, sermek</td></tr><tr><td lang="en"><b>lie</b></td><td lang="en">lay</td><td lang="en">lain</td><td>uzanmak, yatmak</td></tr><tr><td lang="en"><b>leave</b></td><td lang="en">left</td><td lang="en">left</td><td>ayrılmak, bırakmak</td></tr><tr><td lang="en"><b>lose</b></td><td lang="en">lost</td><td lang="en">lost</td><td>kaybetmek</td></tr><tr><td lang="en"><b>make</b></td><td lang="en">made</td><td lang="en">made</td><td>yapmak</td></tr><tr><td lang="en"><b>read</b></td><td lang="en">read</td><td lang="en">read</td><td>okumak (V2/V3 okunuşu: red)</td></tr><tr><td lang="en"><b>ring</b></td><td lang="en">rang</td><td lang="en">rung</td><td>çalmak (zil)</td></tr><tr><td lang="en"><b>rise</b></td><td lang="en">rose</td><td lang="en">risen</td><td>yükselmek, artmak</td></tr><tr><td lang="en"><b>run</b></td><td lang="en">ran</td><td lang="en">run</td><td>koşmak; yürütmek</td></tr><tr><td lang="en"><b>say</b></td><td lang="en">said</td><td lang="en">said</td><td>söylemek</td></tr><tr><td lang="en"><b>see</b></td><td lang="en">saw</td><td lang="en">seen</td><td>görmek</td></tr><tr><td lang="en"><b>seek</b></td><td lang="en">sought</td><td lang="en">sought</td><td>aramak</td></tr><tr><td lang="en"><b>send</b></td><td lang="en">sent</td><td lang="en">sent</td><td>göndermek</td></tr><tr><td lang="en"><b>show</b></td><td lang="en">showed</td><td lang="en">shown</td><td>göstermek</td></tr><tr><td lang="en"><b>spend</b></td><td lang="en">spent</td><td lang="en">spent</td><td>harcamak, geçirmek</td></tr><tr><td lang="en"><b>spread</b></td><td lang="en">spread</td><td lang="en">spread</td><td>yayılmak</td></tr><tr><td lang="en"><b>swell</b></td><td lang="en">swelled</td><td lang="en">swollen</td><td>şişmek</td></tr><tr><td lang="en"><b>take</b></td><td lang="en">took</td><td lang="en">taken</td><td>almak</td></tr><tr><td lang="en"><b>teach</b></td><td lang="en">taught</td><td lang="en">taught</td><td>öğretmek</td></tr><tr><td lang="en"><b>tell</b></td><td lang="en">told</td><td lang="en">told</td><td>anlatmak</td></tr><tr><td lang="en"><b>think</b></td><td lang="en">thought</td><td lang="en">thought</td><td>düşünmek</td></tr><tr><td lang="en"><b>undergo</b></td><td lang="en">underwent</td><td lang="en">undergone</td><td>(ameliyat vb.) geçirmek</td></tr><tr><td lang="en"><b>withdraw</b></td><td lang="en">withdrew</td><td lang="en">withdrawn</td><td>geri çekmek</td></tr><tr><td lang="en"><b>write</b></td><td lang="en">wrote</td><td lang="en">written</td><td>yazmak</td></tr></table></details>
 <p><b>Sinyal kelimeler:</b> <span lang="en">yesterday, last week, last year, ago, in 2019, in the 1990s, in the past, then, at first</span></p>
 
 <h4>2) Past Continuous (Şimdiki Zamanın Hikâyesi: -yordu)</h4>
@@ -268,6 +314,14 @@ weeks:[
 
 <p><b>📝 Çeviri ipucu:</b> Türkçede "…mesi bekleniyor / …mesi muhtemel / …eceği tahmin ediliyor" görürsen İngilizce şıkta <b>be + expected / likely / predicted + to</b> ara. Tersinden çevirirken de İngilizcedeki özneyi Türkçede "…<b>nin</b> …mesi" yapısına çevir: <i lang="en">Cases are expected to rise</i> → "Vaka<b>ların</b> art<b>ması</b> bekleniyor."</p>
 
+<h4>7) will ile ilgili iki tuzak</h4>
+<p><b>a) will + can olmaz → will be able to</b> (…ebilecek)</p>
+<p class="ex">✅ <i lang="en">The patient <b>will be able to</b> go home tomorrow.</i> — Hasta yarın eve gidebilecek.<br>❌ <i lang="en">The patient will can go home.</i> (İki modal yan yana gelmez.)<br>
+Olumsuz: <i lang="en">The vet <b>won't be able to</b> come today.</i> — Veteriner bugün gelemeyecek.</p>
+<p><b>b) "Bence … -meyecek" → I don't think … will</b></p>
+<p class="ex">✅ <i lang="en">I <b>don't think</b> the treatment <b>will</b> work.</i> — Tedavinin işe yarayacağını sanmıyorum.<br>
+İngilizcede olumsuzluk <b>think</b>'e gelir; ikinci kez <span lang="en">won't</span> kullanılmaz: ❌ <i lang="en">I don't think it won't work.</i></p>
+
 <h4>💡 YÖKDİL taktiği</h4>
 <p>Boşluk <span lang="en">when / if / as soon as / until</span> ile başlayan kısımdaysa <b>will'li şıkları hemen ele</b>. Boşluktan sonra <span lang="en">to</span> varsa ya da şıkta <span lang="en">expected / likely</span> geçiyorsa, kalıbın <b>be … to + yalın fiil</b> olduğunu kontrol et.</p>
 `,
@@ -358,6 +412,13 @@ weeks:[
 <li><b lang="en">No sooner had … than …</b> / <b lang="en">Hardly had … when …</b> → …ar …maz</li>
 </ul>
 
+<p><b>⭐ No sooner / Hardly kalıbı (devrik cümle)</b> — "…ar …maz":</p>
+<table class="tbl">
+<tr><th>Kalıp</th><th>Örnek</th></tr>
+<tr><td><b lang="en">No sooner had</b> + özne + V3 + <b lang="en">than</b> + V2</td><td><span lang="en"><b>No sooner had</b> the vet <b>arrived than</b> the cow gave birth.</span><br>Veteriner gelir gelmez inek doğurdu.</td></tr>
+<tr><td><b lang="en">Hardly / Scarcely had</b> + özne + V3 + <b lang="en">when</b> + V2</td><td><span lang="en"><b>Hardly had</b> the experiment <b>started when</b> the power went out.</span><br>Deney başlar başlamaz elektrik kesildi.</td></tr>
+</table>
+<p>⚠️ Bu kalıplar cümle başındaysa yardımcı fiil öne geçer (<b>had + özne</b>; "the vet had" değil). <b>No sooner</b> hep <b>than</b> ile, <b>Hardly / Scarcely</b> hep <b>when</b> ile eşleşir. Normal sıralı hâli: <i lang="en">The vet <b>had no sooner</b> arrived <b>than</b> …</i></p>
 <h4>3) "had had" ne demek?</h4>
 <p>Birinci <b>had</b> yardımcı fiil, ikinci <b>had</b> "have" (sahip olmak / geçirmek) fiilinin V3'ü:</p>
 <p class="ex"><i lang="en">After he <b>had had</b> the surgery, he felt better.</i> — Ameliyat olduktan sonra kendini daha iyi hissetti.</p>
