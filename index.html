@@ -214,6 +214,17 @@ details.recap>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-styl
 details.recap>summary::-webkit-details-marker{display:none}
 details.recap[open]>summary{border-bottom:1px solid var(--line)}
 .recap-b{padding:4px 14px 12px;max-height:60vh;overflow:auto}
+details.rulebox{background:rgba(250,204,21,.16);border:2px solid #eab308}
+details.rulebox>summary{color:#a16207;font-weight:700}
+:root[data-theme="dark"] details.rulebox>summary{color:#facc15}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) details.rulebox>summary{color:#facc15}}
+#rulefab{position:fixed;right:0;top:46%;z-index:30;background:#facc15;color:#1f2937;border:0;border-radius:14px 0 0 14px;padding:12px 12px 12px 14px;font:800 1rem var(--f-ui);box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;writing-mode:horizontal-tb}
+#rulefab:active{transform:scale(.97)}
+#ruledrawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);z-index:44;background:var(--sheet);border-left:3px solid #eab308;box-shadow:-10px 0 40px rgba(0,0,0,.3);overflow:auto;padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box}
+#ruledrawer .rdh{position:sticky;top:-14px;margin:-14px -18px 10px;padding:12px 18px;background:#facc15;color:#1f2937;display:flex;align-items:center;gap:8px;z-index:2}
+#ruledrawer .rdh b{font:800 1.05rem var(--f-ui)}
+#ruledrawer .rdh button{border:0;border-radius:10px;padding:6px 10px;font:700 .85rem var(--f-ui);cursor:pointer;background:rgba(255,255,255,.7);color:#1f2937}
+#ruledrawer .rdh .x{margin-left:auto;background:#1f2937;color:#fff}
 .pk{background:var(--ok-soft);border-radius:12px;padding:12px 14px;margin:6px 0 14px}
 .pk-big{font-size:1.08rem;margin:0 0 8px}
 .ist{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
@@ -811,7 +822,7 @@ function renderIstek(el){const iw=P.weeks.find(w=>w.istek);if(!iw){progIstek=fal
   h.push(`</div>`);el.innerHTML=h.join("");afterProgRender(el);}
 function renderPTest(el){
   const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
-  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>${l.html&&!/^[RVW]/.test(l.id)?`${t.sec&&t.sec.length?`<details class="recap"${Object.keys(progRun.ans||{}).length?"":" open"}><summary>🔑 Bu testin kuralı (aç / kapa)</summary><div class="recap-b">${secHTML(l.html,t.sec)}</div></details>`:""}<details class="recap"><summary>📖 Bütün dersi aç (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:""}`];
+  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>${l.html&&!/^[RVW]/.test(l.id)?`${t.sec&&t.sec.length?`<details class="recap rulebox"${Object.keys(progRun.ans||{}).length?"":" open"}><summary>🔑 Bu testin kuralı (aç / kapa)</summary><div class="recap-b">${secHTML(l.html,t.sec)}</div></details>`:""}<details class="recap"><summary>📖 Bütün dersi aç (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:""}`];
   progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
     h.push(`<div class="q inkarea" data-ink="T:${esc(t.id)}:${qi}"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt">${n+1}. <span data-ck="q${qi}" lang="en">${tokenize(q.q,new Set())}</span></p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
       return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?`<div class="okbox">✓ Doğru. ${esc(q.explain||"")}${q.rule?`<div class="wy-rule">🔑 ${esc(q.rule)}</div>`:""}</div>`+fullBlock(q,qi):""}${a!==undefined&&a!==q.answer?wrongBlock(q,a)+fullBlock(q,qi):""}<div class="qtools"><button class="qtb" data-ask="${qi}">🤖 Claude'a sor</button><button class="qtb" data-qnote="${qi}">📒 Not al</button></div></div>`);});
@@ -838,7 +849,22 @@ function tokenizeEn(root,ts){if(!root)return;let n=0;
   for(const el of root.querySelectorAll('[lang="en"]')){if(el.closest("[data-ck]"))continue;el.dataset.ck="e"+(n++);const st={si:0,wi:0};
     const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
     for(const tn of nodes){if(!/[A-Za-z]/.test(tn.nodeValue))continue;const tp=document.createElement("template");tp.innerHTML=tokenize(tn.nodeValue,ts,st);tn.replaceWith(tp.content);}}}
-function afterProgRender(el){initInk(el);markSaved();renderInkbar();}
+function afterProgRender(el){initInk(el);markSaved();renderInkbar();updRuleFab();}
+let ruleAll=false;
+function ruleCtx(){if(S.tab!=="prog"||!progRun)return null;const f=findTest(progRun.id);if(!f||!f.l||!f.l.html||/^[RVW]/.test(f.l.id))return null;return f;}
+function updRuleFab(){let b=document.getElementById("rulefab");const f=ruleCtx();
+  if(!f){if(b)b.hidden=true;closeRule();return;}
+  if(!b){b=document.createElement("button");b.id="rulefab";b.type="button";document.body.appendChild(b);}
+  b.hidden=false;b.textContent=f.t.sec&&f.t.sec.length?"🔑 Kural":"📖 Konu";}
+function openRule(){const f=ruleCtx();if(!f)return;let d=document.getElementById("ruledrawer");if(!d){d=document.createElement("div");d.id="ruledrawer";document.body.appendChild(d);}
+  const has=f.t.sec&&f.t.sec.length;const all=ruleAll||!has;
+  d.innerHTML=`<div class="rdh"><b>${all?"📖 "+esc(f.l.title):"🔑 Bu testin kuralı"}</b>${has?`<button data-rule-all>${all?"🔑 Sadece kural":"📖 Bütün ders"}</button>`:""}<button class="x" data-rule-close>✕ Kapat</button></div><div class="lesson">${all?f.l.html:secHTML(f.l.html,f.t.sec)}</div>`;
+  d.hidden=false;d.scrollTop=0;}
+function closeRule(){const d=document.getElementById("ruledrawer");if(d)d.hidden=true;}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest("#rulefab")){const d=document.getElementById("ruledrawer");if(d&&!d.hidden)closeRule();else openRule();return;}
+  if(t.closest("[data-rule-close]")){closeRule();return;}
+  if(t.closest("[data-rule-all]")){ruleAll=!ruleAll;openRule();return;}});
 
 /* ---- kalem ile çizim / not ---- */
 const INKCOL=[["#111827","Siyah"],["#1d4ed8","Mavi"],["#dc2626","Kırmızı"],["#16a34a","Yeşil"],["hl","Fosforlu kalem"]];
@@ -1082,7 +1108,7 @@ function renderWords(){
   const ks=BYLEVEL[S.wLv].filter(k=>S.wSt==="all"||status(k)===S.wSt);
   $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
-function switchTab(t){S.tab=t;for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
+function switchTab(t){S.tab=t;setTimeout(()=>{try{updRuleFab();}catch(_){}},0);for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
   for(const v of ["prog","notes","read","list","words","sents","gen","help"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
   if(t==="prog")renderProg();else{const b=$("#inkbar");if(b)b.hidden=true;}
   if(t==="notes"&&window.YKN)YKN.render();if(t==="help"&&window.YKN)YKN.renderHelp();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
