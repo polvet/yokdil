@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>is / are ve to + fiil kalıpları · YÖKDİL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a33);--ink:light-dark(#14213d,#eef2ff);--mute:light-dark(#5a6788,#a9b6d6);--blue:light-dark(#1d3b8f,#8fb0ff);--band:light-dark(#1d3b8f,#16254d);--hi:#ffe14d;--hiInk:#14213d;--ok:light-dark(#0f7a43,#5fd69a);--bad:light-dark(#c2272d,#ff7b80);--line:light-dark(#dfe5f3,#2a3a66);--card:light-dark(#f4f6fc,#14224a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Lexend,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h2{font-size:clamp(24px,4vw,32px);color:var(--blue)}
+section{padding:40px 16px}.w{max-width:960px;margin:0 auto}
+mark{background:var(--hi);color:var(--hiInk);padding:0 .2em;border-radius:3px}
+.tr{color:var(--mute);font-size:15px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.no{color:var(--bad);font-weight:600}
+#appbar{position:sticky;top:0;z-index:40;background:var(--band);padding:10px 16px}
+#appbar a{color:#fff;text-decoration:none;font-weight:600;border:2px solid #fff;border-radius:999px;padding:6px 14px;display:inline-block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#top{background:var(--band);color:#fff;padding:28px 16px 44px}
+#top h1{font-size:clamp(30px,6vw,48px);margin-bottom:10px}
+#top p{max-width:640px;margin:0 0 20px;color:#d9e2ff}
+.demo{background:#fff;color:#14213d;border-radius:14px;padding:22px 18px;max-width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{border:2px solid #1d3b8f;background:#fff;color:#1d3b8f;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chips button[aria-pressed=true]{background:#1d3b8f;color:#fff}
+#sent{font-size:clamp(22px,4.5vw,34px);font-weight:600;line-height:1.3}
+#sent .be{background:var(--hi);padding:0 .25em;border-radius:4px}
+#sent .to{border-bottom:4px solid #1d3b8f}
+#sentTr{margin-top:8px;color:#4a5778;font-size:17px}
+.legend{margin-top:14px;font-size:14px;color:#4a5778}
+
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:8px}
+.f{background:var(--card);border-radius:12px;padding:18px}
+.f b.big{display:block;font-size:22px;color:var(--blue);margin-bottom:6px}
+.f ul{margin:6px 0 0;padding-left:20px}
+
+.be-t{width:100%;border-collapse:collapse}
+.be-t th,.be-t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.be-t th{font-size:14px;color:var(--mute);font-weight:600}
+.be-t td:nth-child(2){font-weight:700;color:var(--blue)}
+
+.pat{border-top:1px solid var(--line);padding:22px 0}
+.pat h3{font-size:20px}
+.pat h3 span{color:var(--mute);font-weight:400;font-size:16px}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:10px}
+.ex div{background:var(--card);border-radius:10px;padding:12px 14px}
+.ex small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.ex p{margin:0;font-weight:600}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.list b{color:var(--blue)}
+
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700}
+
+#quiz{background:var(--band);color:#fff}
+#quiz h2{color:#fff}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.score b{font-size:28px;color:var(--hi)}
+.score button{background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 16px;min-height:44px}
+.q{background:var(--bg);color:var(--ink);border-radius:14px;padding:18px;margin-bottom:14px}
+.q .n{font-size:13px;color:var(--mute)}
+.q .s{font-size:19px;font-weight:600;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.opts button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;text-align:left;font-size:16px}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;font-size:15.5px}
+.fb .v{font-weight:700}
+</style>
+</head>
+<body>
+<div id="appbar"><a href="./index.html">← Uygulamaya dön</a></div>
+
+<header id="top"><div class="w">
+<h1>is / are değişir, “to + yalın fiil” hiç değişmez</h1>
+<p>Bu konu büyük ölçüde zamandan bağımsız. Zaman değişince sadece “be” fiilinin biçimi değişiyor (is → was → will be). Arkasından ne geleceğinin kuralı aynı kalıyor. Aşağıdan bir zaman seçip dene:</p>
+<div class="demo">
+<div class="chips" id="chips"></div>
+<div id="sent"></div>
+<div id="sentTr"></div>
+<div class="legend"><mark>Sarı</mark> kısım zamana göre değişir. Altı çizili <b>to reduce</b> kısmı hep aynı kalır.</div>
+</div>
+</div></header>
+
+<section><div class="w">
+<h2>İki kural, iki ayrı iş</h2>
+<div class="formula">
+<div class="f"><b class="big">Kural 1: be + ?</b>
+be (am/is/are/was/were…) arkasından şunlar gelebilir:
+<ul><li>isim</li><li>sıfat</li><li>fiil-ing</li><li>V3 (fiilin 3. hâli)</li></ul>
+<p class="no">✕ yalın fiil gelemez (are plan)</p></div>
+<div class="f"><b class="big">Kural 2: to + yalın fiil</b>
+to’dan sonra fiil hep yalın gelir. Zaman, kişi, tekil-çoğul fark etmez.
+<ul><li>to <b>publish</b></li><li>to <b>cause</b></li><li>to <b>walk</b></li></ul>
+<p class="no">✕ to causes, ✕ to caused</p></div>
+</div>
+</div></section>
+
+<section style="background:var(--card)"><div class="w">
+<h2>“be” fiili zamana göre nasıl değişir?</h2>
+<p>Kalıbın başındaki parça bu. Arkasından gelecek şeyin kuralı her satırda aynı.</p>
+<table class="be-t"><thead><tr><th>Zaman</th><th>be biçimi</th><th>Kimle?</th></tr></thead><tbody id="beRows"></tbody></table>
+</div></section>
+
+<section><div class="w">
+<h2>be’den sonra ne gelirse ne olur?</h2>
+<p>Her kalıp üç zamanda gösterildi. Sadece sarı kısım değişiyor, gerisi aynı.</p>
+<div id="pats"></div>
+</div></section>
+
+<section style="background:var(--card)"><div class="w two">
+<div>
+<h2>be yoksa: fiil tek başına</h2>
+<p>Cümlede am/is/are yoksa fiilin kendisi zamana göre değişir.</p>
+<ul class="list" id="noBe"></ul>
+<p><mark>will, can, may, must, should</mark> sonrasında da yalın fiil gelir, araya <b>to</b> girmez: <b>can see</b> (görebilir), ✕ can to see.</p>
+</div>
+<div>
+<h2>Ana fiil + to + yalın fiil</h2>
+<p>Cümlede iki fiil varsa, birincisi zamana göre değişir. to’dan sonraki fiil hep yalın kalır.</p>
+<ul class="list" id="toList"></ul>
+</div>
+</div></section>
+
+<section><div class="w">
+<h2>Sınavda dört adım</h2>
+<ol class="steps">
+<li><div><b>Boşluk to’dan sonra mı?</b> Evetse cevap yalın fiil. Bitti.</div></li>
+<li><div><b>Boşluktan önce be var mı?</b> (is, are, was, were, been) Varsa -ing, V3, isim ya da sıfat ara.</div></li>
+<li><div><b>be yoksa özneye bak.</b> Tekilse fiile -s eklenir (plans), çoğulsa yalın kalır (plan). Geçmişteyse V2 (planned).</div></li>
+<li><div><b>Zaman ipucunu kontrol et.</b> now → is/are, last week / in 2020 → was/were, already/for years → has/have been.</div></li>
+</ol>
+</div></section>
+
+<section id="quiz"><div class="w">
+<h2>Alıştırma: 20 soru</h2>
+<p style="color:#d9e2ff">Şıkka dokun. Hemen doğru mu yanlış mı olduğunu, nedenini ve cümlenin Türkçesini görürsün.</p>
+<div class="score">Puan: <b id="sc">0 / 20</b><button id="reset">Baştan başla</button></div>
+<div id="qs"></div>
+</div></section>
+
+<script>
+{
+const T=[
+ {k:'Şimdi',be:'is',tr:'İlacın ağrıyı azaltması bekleniyor.'},
+ {k:'Geçmiş',be:'was',tr:'İlacın ağrıyı azaltması bekleniyordu.'},
+ {k:'Gelecek',be:'will be',tr:'İlacın ağrıyı azaltması beklenecek.'},
+ {k:'Perfect',be:'has been',tr:'İlacın ağrıyı azaltması uzun zamandır bekleniyor.'},
+ {k:'Modal',be:'may be',tr:'İlacın ağrıyı azaltması beklenebilir.'}];
+const BE=[
+ ['Geniş / şimdiki','am / is / are','I → am · he, she, it, tekil isim → is · we, you, they, çoğul isim → are'],
+ ['Geçmiş','was / were','tekil → was · çoğul → were'],
+ ['Gelecek','will be','herkes'],
+ ['Present perfect','has been / have been','tekil → has · çoğul → have'],
+ ['Modal','can be, may be, must be, should be','herkes']];
+const P=[
+ {h:'be + isim',m:'“…dır” (kim/ne olduğunu söyler)',e:[['He <mark>is</mark> a doctor.','O bir doktor.'],['He <mark>was</mark> a doctor.','O bir doktordu.'],['He <mark>will be</mark> a doctor.','O doktor olacak.']]},
+ {h:'be + sıfat',m:'“…dır” (nasıl olduğunu söyler)',e:[['The patient <mark>is</mark> tired.','Hasta yorgun.'],['The patient <mark>was</mark> tired.','Hasta yorgundu.'],['The patient <mark>will be</mark> tired.','Hasta yorgun olacak.']]},
+ {h:'be + sıfat + to + yalın fiil',m:'kalıp anlam (able → -ebilir, likely → muhtemel)',e:[['The patient <mark>is</mark> able to walk.','Hasta yürüyebiliyor.'],['The patient <mark>was</mark> able to walk.','Hasta yürüyebildi.'],['The patient <mark>will be</mark> able to walk.','Hasta yürüyebilecek.']]},
+ {h:'be + fiil-ing',m:'“…yor” (devam eden iş)',e:[['The doctor <mark>is</mark> examining the patient.','Doktor hastayı muayene ediyor.'],['The doctor <mark>was</mark> examining the patient.','Doktor hastayı muayene ediyordu.'],['The doctor <mark>will be</mark> examining the patient.','Doktor hastayı muayene ediyor olacak.']]},
+ {h:'be + V3',m:'edilgen: “…ılır / …ıldı / …ılacak”',e:[['Honey <mark>is</mark> produced by bees.','Bal arılar tarafından üretilir.'],['Honey <mark>was</mark> produced by bees.','Bal arılar tarafından üretildi.'],['Honey <mark>will be</mark> produced by bees.','Bal arılar tarafından üretilecek.']]},
+ {h:'be + V3 + to + yalın fiil',m:'“…dığı biliniyor / düşünülüyor / gösterilmiştir”',e:[['Smoking <mark>is</mark> known to cause cancer.','Sigaranın kansere yol açtığı biliniyor.'],['Smoking <mark>was</mark> known to cause cancer.','Sigaranın kansere yol açtığı biliniyordu.'],['The drug <mark>has been</mark> shown to reduce pain.','İlacın ağrıyı azalttığı gösterilmiştir.']]}];
+const NB=[['Geniş','Researchers <b>plan</b> · The researcher <b>plans</b>','planlıyor (çoğulda -s yok, tekilde -s var)'],['Geçmiş','They <b>planned</b> · She <b>planned</b>','planladı (herkes için aynı)'],['Gelecek','They <b>will plan</b>','planlayacak'],['Perfect','They <b>have planned</b> · She <b>has planned</b>','planladı / planlamış'],['Modal','They <b>may plan</b>','planlayabilir']];
+const TL=[['Researchers <mark>plan</mark> to <b>publish</b>.','Yayımlamayı planlıyorlar.'],['Researchers <mark>planned</mark> to <b>publish</b>.','Yayımlamayı planladılar.'],['She <mark>wants</mark> to <b>learn</b> English.','İngilizce öğrenmek istiyor.'],['They <mark>decided</mark> to <b>stop</b> the treatment.','Tedaviyi bırakmaya karar verdiler.'],['Doctors <mark>need</mark> to <b>check</b> the results.','Doktorların sonuçları kontrol etmesi gerekiyor.']];
+const Q=[
+ ['The patient ___ treated in the hospital last week.',['is','was','were','be'],1,'“last week” geçmiş zaman. Özne tekil (the patient), arkada V3 (treated) var: was + V3 = edilgen geçmiş.','Hasta geçen hafta hastanede tedavi edildi.'],
+ ['These drugs ___ widely used today.',['is','are','was','be'],1,'Özne çoğul (these drugs), “today” şimdiki zaman. are + V3 = edilgen.','Bu ilaçlar bugün yaygın olarak kullanılıyor.'],
+ ['The doctor ___ examining the patient now.',['is','are','be','been'],0,'“now” şimdi demek. Özne tekil, arkada -ing var: is + -ing.','Doktor şu an hastayı muayene ediyor.'],
+ ['The results ___ expected to change.',['is','are','be','being'],1,'Özne çoğul (results), arkada V3 + to var: are expected to.','Sonuçların değişmesi bekleniyor.'],
+ ['Smoking is likely to ___ cancer.',['causes','caused','cause','causing'],2,'Boşluk to’dan sonra. to’dan sonra hep yalın fiil gelir.','Sigaranın kansere yol açması muhtemel.'],
+ ['The researchers decided ___ the study.',['stop','to stop','stopping','stops'],1,'decide fiilinden sonra “to + yalın fiil” gelir: decided to stop.','Araştırmacılar çalışmayı durdurmaya karar verdi.'],
+ ['She ___ to become a nurse.',['want','wants','is want','wanting'],1,'be yok, özne tekil (she), geniş zaman: fiile -s eklenir. “is want” olmaz, be’den sonra yalın fiil gelmez.','Hemşire olmak istiyor.'],
+ ['The virus is thought ___ quickly.',['spread','spreads','to spread','spreading'],2,'is thought + to + yalın fiil kalıbı: “…dığı düşünülüyor”.','Virüsün hızla yayıldığı düşünülüyor.'],
+ ['Vitamin D ___ by the skin.',['produces','is produced','is produce','producing'],1,'“by the skin” (deri tarafından) edilgen olduğunu gösterir: is + V3. “is produce” olmaz.','D vitamini deri tarafından üretilir.'],
+ ['The new hospital ___ opened in 2020.',['is','was','were','has'],1,'“in 2020” geçmişte belli bir zaman. Hastane açılmış, yani edilgen: was + V3.','Yeni hastane 2020’de açıldı.'],
+ ['The nurses ___ working at night last month.',['was','were','are','is'],1,'“last month” geçmiş. Özne çoğul (nurses): were + -ing.','Hemşireler geçen ay gece çalışıyordu.'],
+ ['Patients can ___ the doctor online.',['to see','sees','see','seeing'],2,'can’den sonra to gelmez, direkt yalın fiil gelir: can see.','Hastalar doktoru internetten görebilir.'],
+ ['This disease ___ caused by a bacterium.',['is','are','has','be'],0,'Özne tekil (this disease), “by a bacterium” edilgen: is + V3.','Bu hastalık bir bakteri tarafından oluşturulur.'],
+ ['The patient was able ___ after surgery.',['walk','to walk','walked','walking'],1,'be able + to + yalın fiil: “-ebilmek”.','Hasta ameliyattan sonra yürüyebildi.'],
+ ['The test results ___ been checked.',['has','have','is','are'],1,'been’den önce has ya da have gelir. Özne çoğul (results): have been + V3.','Test sonuçları kontrol edildi.'],
+ ['Researchers ___ new treatments every year.',['develop','develops','are develop','developing'],0,'be yok, özne çoğul, “every year” geniş zaman: yalın fiil.','Araştırmacılar her yıl yeni tedaviler geliştirir.'],
+ ['The drug ___ reduce pain.',['may','is','are','to'],0,'Boşluktan sonra yalın fiil (reduce) var. Yalın fiilden önce modal gelir: may reduce. “is reduce” olmaz.','İlaç ağrıyı azaltabilir.'],
+ ['The patients ___ known to have allergies.',['is','are','was','be'],1,'Özne çoğul (patients): are known to + yalın fiil.','Hastaların alerjisi olduğu biliniyor.'],
+ ['Doctors need ___ the patient’s history.',['check','checks','to check','checking'],2,'need + to + yalın fiil: “…mesi gerekiyor”.','Doktorların hastanın geçmişini kontrol etmesi gerekiyor.'],
+ ['Bees ___ honey from nectar.',['make','makes','are make','is made'],0,'be yok, özne çoğul (bees), geniş zaman: yalın fiil. “are make” olmaz.','Arılar nektardan bal yapar.']];
+
+const $=i=>document.getElementById(i);
+let st={t:0,a:{}};
+try{st.a=JSON.parse(localStorage.getItem('konu-be-to')||'{}')}catch(e){}
+const chips=$('chips');
+chips.innerHTML=T.map((x,i)=>`<button data-i="${i}">${x.k}</button>`).join('');
+function demo(){const x=T[st.t];
+ chips.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.t));
+ $('sent').innerHTML=`The drug <span class="be">${x.be}</span> expected <span class="to">to reduce</span> pain.`;
+ $('sentTr').textContent=x.tr;}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.t=+b.dataset.i;demo()});
+$('beRows').innerHTML=BE.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('pats').innerHTML=P.map(p=>`<div class="pat"><h3>${p.h} <span>→ ${p.m}</span></h3><div class="ex">${p.e.map((e,i)=>`<div><small>${['Şimdi / geniş','Geçmiş','Gelecek / perfect'][i]}</small><p>${e[0]}</p><span class="tr">${e[1]}</span></div>`).join('')}</div></div>`).join('');
+$('noBe').innerHTML=NB.map(r=>`<li><small class="tr">${r[0]}</small><br>${r[1]}<br><span class="tr">${r[2]}</span></li>`).join('');
+$('toList').innerHTML=TL.map(r=>`<li>${r[0]}<br><span class="tr">${r[1]}</span></li>`).join('');
+function quiz(){let s=0;
+ $('qs').innerHTML=Q.map((q,i)=>{const a=st.a[i];const done=a!==undefined;if(done&&a===q[2])s++;
+  return `<div class="q"><div class="n">Soru ${i+1}</div><div class="s">${q[0]}</div><div class="opts">${q[1].map((o,j)=>{
+   let c='';if(done){if(j===q[2])c='ok';else if(j===a)c='bad'}
+   return `<button class="${c}" data-q="${i}" data-o="${j}" ${done?'disabled':''}>${'ABCD'[j]}) ${o}</button>`}).join('')}</div>${done?`<div class="fb"><span class="v" style="color:var(${a===q[2]?'--ok':'--bad'})">${a===q[2]?'Doğru!':'Yanlış. Doğrusu: '+'ABCD'[q[2]]+') '+q[1][q[2]]}</span><br>${q[3]}<br><span class="tr">Türkçesi: ${q[4]}</span></div>`:''}</div>`}).join('');
+ $('sc').textContent=`${s} / ${Q.length}`;}
+const saveA=()=>{try{localStorage.setItem('konu-be-to',JSON.stringify(st.a))}catch(e){}};
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;st.a[b.dataset.q]=+b.dataset.o;saveA();quiz()});
+$('reset').addEventListener('click',()=>{st.a={};saveA();quiz();$('quiz').scrollIntoView()});
+demo();quiz();
+}
+</script>
+
+<!-- ================= 📝 TESTLER (istek testleri, program.js'ten) ================= -->
+<style>
+#tBtn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:50;background:var(--hi);color:var(--hiInk);border:0;border-radius:999px;padding:12px 22px;min-height:50px;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#tPanel{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#tPanel.open{display:block}
+#tPanel .bar{position:sticky;top:0;background:var(--band);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:2}
+#tPanel .bar b{flex:1;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#tPanel .bar button{background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;white-space:nowrap}
+#tBody{padding:20px 16px 80px}
+.tGrp{margin-bottom:22px}
+.tGrp h3{color:var(--blue);font-size:19px;margin:0 0 4px}
+.tGrp .sum{color:var(--mute);font-size:14px;margin:0 0 10px}
+.tCard{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.tCard b{display:block;font-size:17px}
+.tCard span{font-size:14px;color:var(--mute)}
+.tCard .pc{font-size:20px;font-weight:700;color:var(--blue)}
+details.recap{background:var(--card);border-radius:14px;margin-bottom:18px}
+details.recap>summary{padding:14px 16px;font-weight:700;cursor:pointer;list-style:none}
+details.recap>summary::-webkit-details-marker{display:none}
+.recap-b{padding:0 16px 14px}
+.recap-b h4{color:var(--blue);margin:16px 0 6px;font-size:17px}
+.recap-b .ex{display:block;background:var(--bg);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;margin:8px 0}
+.recap-b .pk{background:color-mix(in srgb,var(--hi) 25%,var(--bg));border-radius:12px;padding:12px 14px;margin:6px 0 12px}
+.recap-b .pk-big{font-size:17px;margin:0 0 8px}
+.recap-b table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.recap-b th,.recap-b td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.recap-b th{color:var(--mute);font-weight:600;font-size:13px}
+.tsc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}
+.tsc b{font-size:26px;color:var(--blue)}
+.tsc button{background:transparent;color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:6px 14px;min-height:42px}
+.tq{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
+.tq .n{font-size:13px;color:var(--mute)}
+.tq .s{font-size:18px;font-weight:600;margin:4px 0 12px}
+.tq .opts button{background:var(--bg);font-size:16px}
+.lvl{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px}
+.lvl.k{background:#d6f5e3;color:#0f5c33}.lvl.o{background:#fff1c2;color:#7a5a00}.lvl.z{background:#ffd9db;color:#8f1a20}
+.fbx{margin-top:12px;display:grid;gap:8px;font-size:15.5px;line-height:1.5}
+.fbx>div{border-radius:10px;padding:10px 12px}
+.fbx .bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border-left:4px solid var(--bad)}
+.fbx .ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border-left:4px solid var(--ok)}
+.fbx .rule{background:color-mix(in srgb,var(--hi) 30%,var(--bg));border-left:4px solid #d4a800;font-weight:600}
+.fbx .full{background:var(--bg);border:1px solid var(--line)}
+.fbx .full .en{font-weight:600;font-size:17px}
+.fbx .h{font-weight:700}
+.done{background:var(--band);color:#fff;border-radius:14px;padding:16px;margin-top:10px}
+.done button{background:var(--hi);color:var(--hiInk);border:0;border-radius:999px;padding:10px 16px;font-weight:700;margin:8px 8px 0 0;min-height:44px}
+</style>
+<button id="tBtn" aria-haspopup="dialog">📝 Testler</button>
+<div id="tPanel" role="dialog" aria-label="Testler"><div class="bar"><button id="tBack" hidden>← Liste</button><b id="tTitle">Testler</b><button id="tClose">Kapat ✕</button></div><div id="tBody" class="w"></div></div>
+<script src="./program.js"></script>
+<script>
+{
+const KEY="yk-app-v1";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PRG=window.YK_PROG||{weeks:[]};
+const IW=PRG.weeks.find(w=>w.istek)||{lessons:[]};
+const TESTS=[];for(const l of IW.lessons||[])for(const t of l.tests||[])TESTS.push({l,t});
+const Pn=$('tPanel'),B=$('tBody');
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){return {}}}
+function store(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+let ans={};try{ans=JSON.parse(localStorage.getItem('konu-istek')||'{}')}catch(e){}
+const saveAns=()=>{try{localStorage.setItem('konu-istek',JSON.stringify(ans))}catch(e){}};
+let cur=null,retry=null;
+function rec(tid){const d=load();return d.prog&&d.prog.tests&&d.prog.tests[tid];}
+function logAns(tid,qi,a,ok){const d=load();d.prog=d.prog||{};d.prog.log=d.prog.log||[];d.prog.log.push({t:Date.now(),tid,qi,a,ok,r:retry?1:0});
+  if(d.prog.log.length>20000)d.prog.log.splice(0,d.prog.log.length-20000);d.prog.solvedW=d.prog.solvedW||{};d.prog.solvedW[IW.n]=(d.prog.solvedW[IW.n]||0)+1;store(d);}
+function finish(t,idx){const d=load();d.prog=d.prog||{};d.prog.tests=d.prog.tests||{};const a=ans[t.id]||{};const prev=d.prog.tests[t.id]||{};
+  if(retry){const ws=new Set(prev.wrong||[]);for(const i of idx){if(a[i]===t.questions[i].answer)ws.delete(i);else ws.add(i);}prev.wrong=[...ws].sort((x,y)=>x-y);prev.at=Date.now();d.prog.tests[t.id]=prev;}
+  else{const wrong=idx.filter(i=>a[i]!==t.questions[i].answer);const c=idx.length-wrong.length;d.prog.tests[t.id]={c,t:idx.length,wrong,at:Date.now(),best:Math.max(c,prev.best||0)};}
+  store(d);}
+const LV=(i,q)=>q.options.length===5?['z','Zor']:i<7?['k','Kolay']:i<14?['o','Orta']:['z','Zor'];
+function list(){cur=null;retry=null;$('tBack').hidden=true;$('tTitle').textContent='Testler';
+  if(!TESTS.length){B.innerHTML='<p>Henüz test yok.</p>';return;}
+  const g=[];let last=null;
+  for(let i=0;i<TESTS.length;i++){const {l,t}=TESTS[i];
+    if(l!==last){if(last)g.push('</div>');g.push(`<div class="tGrp"><h3>${esc(l.title)}</h3>${l.sum?`<p class="sum">${esc(l.sum)}</p>`:''}`);last=l;}
+    const r=rec(t.id);g.push(`<button class="tCard" data-t="${i}"><div><b>${esc(t.title)}</b><span>${r?`Son: ${r.c}/${r.t}${r.wrong&&r.wrong.length?` · ${r.wrong.length} yanlış`:' · hepsi doğru ✓'}`:'Henüz çözülmedi'}</span></div><div class="pc">${r?'%'+Math.round(r.c/r.t*100):'›'}</div></button>`);}
+  g.push('</div>');
+  B.innerHTML='<p class="tr" style="margin-top:0">Sohbette istediğin testler. Cevapların uygulamanın raporuna da kaydedilir.</p>'+g.join('');}
+function test(i,keepScroll){cur=i;const {l,t}=TESTS[i];const a=ans[t.id]||(ans[t.id]={});$('tBack').hidden=false;$('tTitle').textContent=t.title;
+  const idx=retry||t.questions.map((_,k)=>k);const L='ABCDE';let s=0,n=0;
+  const qh=idx.map((k,pos)=>{const q=t.questions[k];const x=a[k];const d=x!==undefined;if(d){n++;if(x===q.answer)s++;}const lv=LV(k,q);
+    const full=(q.full||(/___/.test(q.q)?q.q.replace('___',q.options[q.answer]):''));
+    let fb='';if(d){const okA=x===q.answer;const why=!okA&&q.why&&q.why[q.options[x]];
+      fb=`<div class="fbx">${okA?`<div class="ok"><span class="h">✓ Doğru!</span> ${esc(q.explain||'')}</div>`:`<div class="bad"><span class="h">✗ Senin cevabın: ${L[x]}) ${esc(q.options[x])}</span>${why?`<br>Neden yanlış: ${esc(why)}`:''}</div><div class="ok"><span class="h">✓ Doğrusu: ${L[q.answer]}) ${esc(q.options[q.answer])}</span><br>${esc(q.explain||'')}</div>`}${q.rule?`<div class="rule">🔑 ${esc(q.rule)}</div>`:''}${(full||q.tr)?`<div class="full">${full?`<div class="en" lang="en">${esc(full)}</div>`:''}${q.tr?`<div>🇹🇷 ${esc(q.tr)}</div>`:''}</div>`:''}</div>`;}
+    return `<div class="tq"><div class="n">Soru ${pos+1}<span class="lvl ${lv[0]}">${lv[1]}</span></div><div class="s" lang="en">${esc(q.q)}</div><div class="opts">${q.options.map((o,j)=>{let c='';if(d){if(j===q.answer)c='ok';else if(j===x)c='bad'}return `<button class="${c}" data-k="${k}" data-o="${j}" ${d?'disabled':''}>${L[j]}) ${esc(o)}</button>`}).join('')}</div>${fb}</div>`}).join('');
+  let end='';if(n===idx.length){const wr=idx.filter(k=>a[k]!==t.questions[k].answer);
+    end=`<div class="done"><b>Sonuç: ${idx.length} sorudan ${s} doğru.</b><br>${wr.length?`<button data-retry="1">Yanlışları tekrar çöz (${wr.length})</button>`:'Hepsi doğru 👏'}<button data-again="1">Baştan çöz</button><button data-list="1">Test listesine dön</button></div>`;}
+  B.innerHTML=`${l.html?`<details class="recap"><summary>📌 Konuyu hatırla (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:''}<div class="tsc">Puan: <b>${s} / ${idx.length}</b>${retry?'<span class="tr">(yanlışları tekrar)</span>':''}</div>${qh}${end}`;
+  if(!keepScroll)Pn.scrollTop=0;}
+function open(){Pn.classList.add('open');document.documentElement.style.overflow='hidden';cur===null?list():test(cur)}
+$('tBtn').addEventListener('click',open);
+$('tClose').addEventListener('click',()=>{Pn.classList.remove('open');document.documentElement.style.overflow=''});
+$('tBack').addEventListener('click',list);
+B.addEventListener('click',e=>{
+  const c=e.target.closest('.tCard');if(c){retry=null;test(+c.dataset.t);return}
+  if(e.target.closest('[data-list]')){list();Pn.scrollTop=0;return}
+  if(e.target.closest('[data-again]')){const t=TESTS[cur].t;ans[t.id]={};saveAns();retry=null;test(cur);return}
+  if(e.target.closest('[data-retry]')){const t=TESTS[cur].t;const a=ans[t.id]||{};const wr=t.questions.map((_,k)=>k).filter(k=>a[k]!==undefined&&a[k]!==t.questions[k].answer);for(const k of wr)delete a[k];saveAns();retry=wr;test(cur);return}
+  const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
+  const {t}=TESTS[cur];const k=+b.dataset.k,o=+b.dataset.o;(ans[t.id]=ans[t.id]||{})[k]=o;saveAns();
+  logAns(t.id,k,o,o===t.questions[k].answer);
+  const idx=retry||t.questions.map((_,i)=>i);if(idx.every(i=>ans[t.id][i]!==undefined))finish(t,idx);
+  const y=Pn.scrollTop;test(cur,true);Pn.scrollTop=y;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&Pn.classList.contains('open'))$('tClose').click()});
+if(location.hash==='#testler')open();
+}
+</script>
+</body>
+</html>

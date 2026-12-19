@@ -260,7 +260,8 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
     <div class="row">
       <button class="btn primary" id="nextbtn">Sıradaki makale</button>
       <button class="btn" id="genbtn">Yeni makale üret</button>
-      <button class="btn" id="istekbtn" title="Sohbette istediğin testler">📝 Testler</button>
+      <a class="btn" id="konubtn" href="./konu.html">📘 is/are + to</a>
+      <a class="btn" id="istekbtn" href="./konu.html#testler" title="Sohbette istediğin testler">📝 Testler</a>
     </div>
     <div class="hint" id="lvhint"></div>
     <div id="article"></div>
@@ -800,7 +801,7 @@ function wrongBlock(q,a){const why=q.why&&q.why[q.options[a]];
   return `<div class="whybox"><div class="wy-bad"><div class="wy-h">✗ Senin cevabın: ${"ABCDE"[a]}) <b>${esc(q.options[a])}</b></div>${why?`<div>Neden yanlış: ${esc(why)}</div>`:""}</div>
   <div class="wy-ok"><div class="wy-h">✓ Doğrusu: ${"ABCDE"[q.answer]}) <b>${esc(q.options[q.answer])}</b></div><div>${esc(q.explain||"")}</div></div>${q.rule?`<div class="wy-rule">🔑 Püf noktası: ${esc(q.rule)}</div>`:""}</div>`;}
 function renderIstek(el){const iw=P.weeks.find(w=>w.istek);if(!iw){progIstek=false;renderProg();return;}
-  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><div class="meta"><span class="lv">📝 İstek testleri</span><span>sohbette istediğin konular</span></div><h2>İstek testleri</h2><p class="hint" style="margin-top:0">Konuyu oku → teste geç. Yanlış yaptığın her soruda: neden yanlış, doğrusu, püf noktası ve cümlenin Türkçesi çıkar.</p>`];
+  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><div class="meta"><span class="lv">📝 İstek testleri</span><span>sohbette istediğin konular</span></div><h2>İstek testleri</h2><div class="row" style="margin:0 0 10px"><a class="btn primary" href="./konu.html#testler">📝 Testleri etkileşimli sayfada aç</a><a class="btn" href="./konu.html">📘 is/are + to konu sayfası</a></div><p class="hint" style="margin-top:0">Konuyu oku → teste geç. Yanlış yaptığın her soruda: neden yanlış, doğrusu, püf noktası ve cümlenin Türkçesi çıkar.</p>`];
   for(const l of iw.lessons||[]){
     h.push(`<div class="ist"><div class="ist-h">${esc(l.title)}</div>${l.sum?`<div class="ist-s" lang="en">${esc(l.sum)}</div>`:""}<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">📌 Konuyu oku (kısa ve pratik)</div><div class="s2">2–3 dakika</div></div></button>`);
     for(const t of l.tests||[]){const r=S.prog.tests[t.id];
@@ -1147,7 +1148,6 @@ document.addEventListener("click",e=>{
   /* program */
   const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
-  if(e.target.closest("#istekbtn")){progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;progIstek=true;switchTab("prog");window.scrollTo(0,0);return;}
   const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();return;}
   const wd=e.target.closest("[data-wkdone]");if(wd){const n=wd.dataset.wkdone;if(S.prog.weeks[n])delete S.prog.weeks[n];else S.prog.weeks[n]=Date.now();save();renderProg();return;}
   const ls=e.target.closest("[data-lesson]");if(ls){const lf=findLesson(ls.dataset.lesson);const lk=lf&&lockedBy(lf.l);if(lk){alert(`Bu ders kilitli 🔒\n\n"${lk.title}" konusunda hata oranın eşiğin üstünde. Önce o dersin takviye testlerini çözüp konuyu geçmelisin.`);startTest("R:"+lk.id,false);return;}progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
