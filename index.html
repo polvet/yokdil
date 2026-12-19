@@ -207,6 +207,18 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .wy-bad{background:var(--bad-soft,rgba(220,38,38,.08));border-left:3px solid var(--bad)}
 .wy-ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
 .wy-h{margin-bottom:3px}
+.wy-rule{background:rgba(250,204,21,.16);border-left:3px solid #eab308;padding:8px 12px;border-radius:10px;font-weight:600;margin-top:6px}
+.okbox{margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:var(--ok-soft);border-left:3px solid var(--ok);font-size:.95rem;line-height:1.5}
+details.recap{margin:6px 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+details.recap>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+details.recap>summary::-webkit-details-marker{display:none}
+details.recap[open]>summary{border-bottom:1px solid var(--line)}
+.recap-b{padding:4px 14px 12px;max-height:60vh;overflow:auto}
+.pk{background:var(--ok-soft);border-radius:12px;padding:12px 14px;margin:6px 0 14px}
+.pk-big{font-size:1.08rem;margin:0 0 8px}
+.ist{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.ist-h{font-weight:700;font-size:1.05rem;margin-bottom:2px}
+.ist-s{font-size:.9rem;color:var(--muted);margin-bottom:8px}
 .wy-bad .wy-h b{color:var(--bad)}.wy-ok .wy-h b{color:var(--ok)}
 .fullsent{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--ok-soft);border-left:3px solid var(--ok)}
 .fs-en{font-family:var(--f-read);font-size:1.12rem;line-height:1.5;color:var(--ink)}
@@ -648,7 +660,7 @@ if(!S.prog.solvedW||typeof S.prog.solvedW!=="object")S.prog.solvedW={};
 if(!Array.isArray(S.prog.log))S.prog.log=[];
 if(!S.prog.time||typeof S.prog.time!=="object")S.prog.time={};
 for(const k of ["unk","unkForms","exp","rem","review","ready"])if(!S.prog[k]||typeof S.prog[k]!=="object")S.prog[k]={};
-let progLesson=null,progRun=null,progReport=null,progReady=false,progUnk=null;
+let progLesson=null,progRun=null,progReport=null,progReady=false,progUnk=null,progIstek=false;
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function curWeek(){const t=todayStr();const ws=P.weeks.filter(w=>!w.extra);if(!ws.length)return null;if(t<ws[0].start)return ws[0];
   return ws.find(w=>t>=w.start&&t<=w.end)||ws[ws.length-1];}
@@ -671,6 +683,7 @@ function renderProg(){
   if(progReady){renderReady(el);return;}
   if(progUnk){renderUnk(el);return;}
   if(progLesson){renderLesson(el);return;}
+  if(progIstek){renderIstek(el);return;}
   const cw=curWeek();const doneW=Object.keys(S.prog.weeks).length;
   const solved=Object.values(S.prog.solvedW).reduce((a,b)=>a+b,0);const target=P.weeks.reduce((a,w)=>a+(w.target||0),0);
   const nx=nextStep();
@@ -785,13 +798,21 @@ function fullBlock(q,qi){const f=fullPair(q);if(!f.en)return "";
   return `<div class="fullsent"><div class="fs-en" lang="en" data-ck="f${qi}">${tokenize(f.en,new Set())}</div>${f.tr?`<div class="fs-tr">${esc(f.tr)}</div>`:""}</div>`;}
 function wrongBlock(q,a){const why=q.why&&q.why[q.options[a]];
   return `<div class="whybox"><div class="wy-bad"><div class="wy-h">✗ Senin cevabın: ${"ABCDE"[a]}) <b>${esc(q.options[a])}</b></div>${why?`<div>Neden yanlış: ${esc(why)}</div>`:""}</div>
-  <div class="wy-ok"><div class="wy-h">✓ Doğrusu: ${"ABCDE"[q.answer]}) <b>${esc(q.options[q.answer])}</b></div><div>${esc(q.explain||"")}</div></div></div>`;}
+  <div class="wy-ok"><div class="wy-h">✓ Doğrusu: ${"ABCDE"[q.answer]}) <b>${esc(q.options[q.answer])}</b></div><div>${esc(q.explain||"")}</div></div>${q.rule?`<div class="wy-rule">🔑 Püf noktası: ${esc(q.rule)}</div>`:""}</div>`;}
+function renderIstek(el){const iw=P.weeks.find(w=>w.istek);if(!iw){progIstek=false;renderProg();return;}
+  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><div class="meta"><span class="lv">📝 İstek testleri</span><span>sohbette istediğin konular</span></div><h2>İstek testleri</h2><p class="hint" style="margin-top:0">Konuyu oku → teste geç. Yanlış yaptığın her soruda: neden yanlış, doğrusu, püf noktası ve cümlenin Türkçesi çıkar.</p>`];
+  for(const l of iw.lessons||[]){
+    h.push(`<div class="ist"><div class="ist-h">${esc(l.title)}</div>${l.sum?`<div class="ist-s" lang="en">${esc(l.sum)}</div>`:""}<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">📌 Konuyu oku (kısa ve pratik)</div><div class="s2">2–3 dakika</div></div></button>`);
+    for(const t of l.tests||[]){const r=S.prog.tests[t.id];
+      h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">✏️ ${esc(t.title)}</div><div class="s2">${r?`Son: ${r.c}/${r.t}${r.wrong&&r.wrong.length?` · ${r.wrong.length} yanlış`:" · hepsi doğru ✓"}`:"Henüz çözülmedi"}</div></div><span class="badge">${r?"%"+Math.round(r.c/r.t*100):""}</span></button>`);}
+    h.push(`</div>`);}
+  h.push(`</div>`);el.innerHTML=h.join("");afterProgRender(el);}
 function renderPTest(el){
   const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
-  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>`];
+  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>${l.html&&!/^[RVW]/.test(l.id)?`<details class="recap"><summary>📌 Konuyu hatırla (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:""}`];
   progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
     h.push(`<div class="q inkarea" data-ink="T:${esc(t.id)}:${qi}"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt">${n+1}. <span data-ck="q${qi}" lang="en">${tokenize(q.q,new Set())}</span></p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
-      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?fullBlock(q,qi)+`<div class="explain">Doğru. ${esc(q.explain||"")}</div>`:""}${a!==undefined&&a!==q.answer?wrongBlock(q,a):""}<div class="qtools"><button class="qtb" data-ask="${qi}">🤖 Claude'a sor</button><button class="qtb" data-qnote="${qi}">📒 Not al</button></div></div>`);});
+      return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?`<div class="okbox">✓ Doğru. ${esc(q.explain||"")}${q.rule?`<div class="wy-rule">🔑 ${esc(q.rule)}</div>`:""}</div>`+fullBlock(q,qi):""}${a!==undefined&&a!==q.answer?wrongBlock(q,a)+fullBlock(q,qi):""}<div class="qtools"><button class="qtb" data-ask="${qi}">🤖 Claude'a sor</button><button class="qtb" data-qnote="${qi}">📒 Not al</button></div></div>`);});
   const n=Object.keys(progRun.ans).length;
   if(n===progRun.idx.length){const r=S.prog.tests[t.id]||{};const c=progRun.idx.filter(i=>progRun.ans[i]===t.questions[i].answer).length;
     h.push(`<p class="score">Sonuç: ${progRun.idx.length} sorudan ${c} doğru.${progRun.retry?"":` (%${Math.round(c/progRun.idx.length*100)})`}</p><div class="done-row">${(r.wrong||[]).filter(i=>!t.questions[i].cj).length?`<button class="btn primary" data-pretry="${esc(t.id)}">Yanlışları tekrar çöz (${(r.wrong||[]).filter(i=>!t.questions[i].cj).length})</button>`:""}<button class="btn" data-prestart="${esc(t.id)}">Baştan çöz</button><button class="btn" data-pback>Programa dön</button></div>`);}
@@ -1118,7 +1139,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#pop"))return;
   hidePop();
   if(e.target.id==="themebtn"){cycleTheme();return;}
-  const tab=e.target.closest("nav.tabs button");if(tab){if(tab.dataset.tab==="prog"&&S.tab==="prog"){progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;}switchTab(tab.dataset.tab);return;}
+  const tab=e.target.closest("nav.tabs button");if(tab){if(tab.dataset.tab==="prog"&&S.tab==="prog"){progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;progIstek=false;}else if(tab.dataset.tab!=="prog")progIstek=false;switchTab(tab.dataset.tab);return;}
   if(e.target.closest("#timer")){S.prog.timerPaused=!S.prog.timerPaused;lastAct=Date.now();save();renderTimer();const b=$("#ptime");if(b)b.innerHTML=timeBox();return;}
   if(e.target.closest("[data-tpause]")){S.prog.timerPaused=!S.prog.timerPaused;lastAct=Date.now();save();renderTimer();$("#ptime").innerHTML=timeBox();return;}
   if(e.target.closest("[data-tadd]")){const v=prompt("Uygulama dışında (ör. Claude ile ders) kaç dakika çalıştın? Eksi değer düşer.","30");const m=parseInt(v,10);
@@ -1126,7 +1147,7 @@ document.addEventListener("click",e=>{
   /* program */
   const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
-  if(e.target.closest("#istekbtn")){const iw=P.weeks.find(w=>w.istek);progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;if(iw){S.prog.openWk=iw.n;save();}switchTab("prog");requestAnimationFrame(()=>{const b=iw&&document.querySelector(`[data-wk="${iw.n}"]`);if(b)b.scrollIntoView({block:"start"});else window.scrollTo(0,0);});return;}
+  if(e.target.closest("#istekbtn")){progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;progIstek=true;switchTab("prog");window.scrollTo(0,0);return;}
   const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();return;}
   const wd=e.target.closest("[data-wkdone]");if(wd){const n=wd.dataset.wkdone;if(S.prog.weeks[n])delete S.prog.weeks[n];else S.prog.weeks[n]=Date.now();save();renderProg();return;}
   const ls=e.target.closest("[data-lesson]");if(ls){const lf=findLesson(ls.dataset.lesson);const lk=lf&&lockedBy(lf.l);if(lk){alert(`Bu ders kilitli 🔒\n\n"${lk.title}" konusunda hata oranın eşiğin üstünde. Önce o dersin takviye testlerini çözüp konuyu geçmelisin.`);startTest("R:"+lk.id,false);return;}progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
@@ -1137,8 +1158,8 @@ document.addEventListener("click",e=>{
   const um=e.target.closest("[data-unkset]");if(um){unkSet(um.dataset.key,um.dataset.unkset);renderProg();return;}
   const prt=e.target.closest("[data-pretry]");if(prt){startTest(prt.dataset.pretry,true);return;}
   const prs=e.target.closest("[data-prestart]");if(prs){startTest(prs.dataset.prestart,false);return;}
-  if(e.target.closest("[data-tback]")){progRun=null;renderProg();window.scrollTo(0,0);return;}
-  if(e.target.closest("[data-pback]")){progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;renderProg();window.scrollTo(0,0);return;}
+  if(e.target.closest("[data-tback]")){progRun=null;if(progIstek)progLesson=null;renderProg();window.scrollTo(0,0);return;}
+  if(e.target.closest("[data-pback]")){const inIst=progIstek&&(progLesson||progRun);progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;if(!inIst)progIstek=false;renderProg();window.scrollTo(0,0);return;}
   const rp=e.target.closest("[data-report]");if(rp){progReport=rp.dataset.report;progRun=null;progLesson=null;renderProg();return;}
   const ri=e.target.closest("[data-retryidx]");if(ri){startTestIdx(ri.dataset.retryidx,ri.dataset.idx.split(",").map(Number));return;}
   if(e.target.closest("[data-repcopy]")){const txt=reportText(progReport,reportData(progReport));const box=$("#repbox");box.hidden=false;box.value=txt;box.select();const b=e.target.closest("[data-repcopy]");
