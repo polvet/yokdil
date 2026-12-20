@@ -1067,7 +1067,7 @@ function renderReady(el){const r=readiness();const pc=x=>"%"+Math.round(x*100);
    <tr><td>${r.list}</td><td>Listeden "Biliyorum" dediklerin</td></tr>
    <tr><td>${r.auto}</td><td>Bilinmeyenlerden otomatik ya da elle "biliniyor"a geçenler</td></tr>
    <tr><td>${r.passive}</td><td>En az 2 farklı günde karşılaştığın ve hiç bakmadığın kelimeler</td></tr>
-   <tr><td>${r.cards||0}</td><td>📇 Ezber kartlarında öğrendiğin kelime ve bağlaçlar (4. kutuya ulaşanlar)</td></tr>
+   <tr><td>${r.cards||0}</td><td>📇 Ezber kartlarında ✅ bilinenlere geçen kelime ve bağlaçlar (5 seçenekli + 2 yazılı doğru)</td></tr>
    <tr><td>${r.unk}</td><td><b>Bilinmeyen</b> (baktığın ve henüz öğrenmediğin)</td></tr></table>
    <p class="hint">Kural: Bir kelimeye baktığında "bilinmeyen" olur. Son bakışından sonra ${UNK_DAYS} gün geçer ve bu sürede onunla en az ${UNK_SEEN} kez karşılaşıp bakmazsan "biliniyor"a geçer. Tekrar bakarsan yine bilinmeyene döner.</p></section>`);
   h.push(`<section class="block"><h3>Konu / dilbilgisi · ${pc(r.G)}</h3><table class="dtable">${r.wd.map(d=>{const sts=(d.w.lessons||[]).map(lessonStatus);const lab=!d.w.lessons||!d.w.lessons.length?"Başlanmadı":sts.some(s=>s.code==="rem")?"⚠️ Takviye":sts.every(s=>s.code==="pass")?"✅ Geçti":"⏳ Devam";
