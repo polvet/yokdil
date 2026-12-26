@@ -742,7 +742,7 @@ function renderLesson(el){
   const {w,l}=f;const ld=!!S.prog.lessons[l.id];const ws=(l.words||[]).filter(k=>BANK[k]);
   const h=[`<button class="back" data-pback>← Program</button><div class="lesson inkarea" data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
   if(ws.length)h.push(`<section class="block"><h3>Günün kelimeleri</h3><div class="targets">${ws.map(chip).join("")}</div></section>`);
-  {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda 10 hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
+  {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda ${Math.round(200*ERR_MAX)} hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
   if((l.tests||[]).length){h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
     if(lessonStatus(l).code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">${l.free?"🔁 Pekiştirme testi (önerilen)":"⚠️ Takviye testi (zorunlu)"}</div><div class="s2">Zayıf olduğun konulardan 20 soru</div></div></button>`);
     for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
@@ -946,7 +946,7 @@ function last7(){const r=[];const d=new Date();for(let i=6;i>=0;i--){const x=new
 const tIcon=t=>t.pool?"📦":t.level==="zor"?"⭐":"✏️";
 const tSub=t=>{const n=liveN(t),c=t.questions.length-n;return `${n} soru${c?` (+${c} bağlaç sorusu ayrıldı)`:""}${t.level==="zor"?" · zor, 5 şık":""}${t.pool?" · ek havuz (isteğe bağlı)":""}`;};
 /* ---- hedef ölçümü: kelime, konu, soru tipi ---- */
-const ERR_MAX=0.05,MASTER_N=40,MASTER_ACC=0.95,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.625,MIN10=10*60*1000;
+const ERR_MAX=0.10,MASTER_N=40,MASTER_ACC=0.90,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.625,MIN10=10*60*1000;
 const STOP=new Set("a an the of to in on at for and or but is are was were be been being am do does did have has had it its this that these those with by from as not no he she they we you i his her their our your my me him them us can could may might will would shall should must than then there here so if into about over under up down out also very more most such which who whom whose what when where why how all any each every some both either neither other another one two own same few many much just only even still yet too again".split(" "));
 function recordLookup(form,res){const key=String(res.key||"").toLowerCase();if(!key||STOP.has(key))return;
   const u=S.prog.unk[key]||(S.prog.unk[key]={tr:res.tr,n:0,first:Date.now()});u.n++;u.last=Date.now();u.seen=0;u.st="unk";u.tr=res.tr;
@@ -977,12 +977,16 @@ function lessonQs(l){const r=[];for(const t of (l.tests||[]).filter(t=>!t.pool))
 function lessonStatus(l){const qs=lessonQs(l);const total=qs.length;if(!total)return {code:"none",label:"Henüz test yok",plain:"henüz test yok",detail:""};
   const qset=new Set(qs);const first=new Map();const rem=[];
   for(const x of S.prog.log){const k=x.tid+"|"+x.qi;if(!qset.has(k))continue;if(!first.has(k))first.set(k,x.ok);if(x.v==="R")rem.push(x.ok);}
-  if(first.size<total)return {code:"prog",label:`⏳ Devam ediyor (${first.size}/${total} soru)`,plain:`devam ediyor ${first.size}/${total}`,detail:""};
-  const wf=[...first.values()].filter(v=>!v).length,err=wf/total;
+  const wf=[...first.values()].filter(v=>!v).length,err=wf/total,allow=Math.floor(total*ERR_MAX+1e-9);
+  if(first.size<total){const left=total-first.size,hak=allow-wf;
+    return {code:"prog",label:`⏳ Devam ediyor (${first.size}/${total} soru · ${left} soru kaldı)`,plain:`devam ediyor ${first.size}/${total}`,
+      detail:hak>=0?`Geçmek için ${left} soru daha çöz. Şu ana kadar ${wf} yanlış; toplam en fazla ${allow} yanlış hakkın var (kalan hak: ${hak}).`:`${left} soru kaldı. Yanlış sayın (${wf}) sınırı (${allow}) aştı; testleri bitirince takviye açılacak.`};}
   if(err<=ERR_MAX)return {code:"pass",label:`✅ Geçti (ilk çözümde ${wf}/${total} hata, %${(err*100).toFixed(1)})`,plain:"geçti",detail:""};
   const last=rem.slice(-MASTER_N),acc=last.length?last.filter(Boolean).length/last.length:0;
   if(last.length>=MASTER_N&&acc>=MASTER_ACC)return {code:"pass",label:`✅ Geçti (takviyeyle; son ${MASTER_N} cevapta %${Math.round(acc*100)})`,plain:"takviyeyle geçti",detail:""};
-  return {code:"rem",label:"⚠️ Takviye gerekli",plain:"takviye gerekli",detail:`İlk çözümde ${wf}/${total} hata (%${(err*100).toFixed(1)}; eşik %${ERR_MAX*100}). Takviyede son ${last.length} cevap: %${Math.round(acc*100)} (hedef: son ${MASTER_N} cevapta %${MASTER_ACC*100})`};}
+  const need=remNeed(rem);
+  return {code:"rem",label:`⚠️ Takviye gerekli · kilit için en az ${need} doğru cevap`,plain:"takviye gerekli",need,detail:`Kilidi açmak için en az ${need} takviye sorusunu daha doğru çöz (yaklaşık ${Math.max(1,Math.ceil(need/20))} takviye testi; yanlışlar sayıyı artırır). İlk çözümde ${wf}/${total} hata (%${(err*100).toFixed(1)}; eşik %${Math.round(ERR_MAX*100)}). Takviyede son ${last.length} cevap: %${Math.round(acc*100)} (hedef: son ${MASTER_N} cevapta %${Math.round(MASTER_ACC*100)}).`};}
+function remNeed(rem){const a=rem.slice();for(let n=0;n<=MASTER_N*3;n++){const l=a.slice(-MASTER_N);if(l.length>=MASTER_N&&l.filter(Boolean).length/l.length>=MASTER_ACC-1e-9)return n;a.push(true);}return MASTER_N;}
 function lessonOrder(){const r=[];for(const w of P.weeks)for(const l of w.lessons||[])r.push(l);return r;}
 function lockedBy(l){if(l.free)return null;for(const x of lessonOrder()){if(x===l)return null;if(x.free)continue;if(lessonStatus(x).code==="rem")return x;}return null;}
 function needsReview(l){if(l.free)return false;const o=lessonOrder().filter(x=>!x.free);const i=o.indexOf(l);return i>0&&lessonStatus(l).code==="pass"&&!S.prog.review[l.id];}
@@ -1177,9 +1181,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
   const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();return;}
   const wd=e.target.closest("[data-wkdone]");if(wd){const n=wd.dataset.wkdone;if(S.prog.weeks[n])delete S.prog.weeks[n];else S.prog.weeks[n]=Date.now();save();renderProg();return;}
-  const ls=e.target.closest("[data-lesson]");if(ls){const lf=findLesson(ls.dataset.lesson);const lk=lf&&lockedBy(lf.l);if(lk){alert(`Bu ders kilitli 🔒\n\n"${lk.title}" konusunda hata oranın eşiğin üstünde. Önce o dersin takviye testlerini çözüp konuyu geçmelisin.`);startTest("R:"+lk.id,false);return;}progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
+  const ls=e.target.closest("[data-lesson]");if(ls){const lf=findLesson(ls.dataset.lesson);const lk=lf&&lockedBy(lf.l);if(lk){alert(`Bu ders kilitli 🔒\n\n"${lk.title}" konusunda hata oranın eşiğin üstünde. Önce o dersin takviye testlerini çözüp konuyu geçmelisin.\n\nKilidi açmak için en az ${lessonStatus(lk).need} takviye sorusunu daha doğru çözmen gerekiyor.`);startTest("R:"+lk.id,false);return;}progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
   const ldn=e.target.closest("[data-ldone]");if(ldn){const id=ldn.dataset.ldone;if(S.prog.lessons[id])delete S.prog.lessons[id];else{S.prog.lessons[id]=Date.now();const f=findLesson(id);if(f)for(const k of f.l.words||[])if(BANK[k]&&status(k)==="new")S.words[k]="learning";}save();renderStat();renderProg();return;}
-  const pts=e.target.closest("[data-ptest]");if(pts){const f=findTest(pts.dataset.ptest);if(f){const lk=lockedBy(f.l);if(lk&&!/^R:/.test(pts.dataset.ptest)){alert(`Bu test kilitli 🔒\n\nÖnce "${lk.title}" takviyesini bitir.`);startTest("R:"+lk.id,false);return;}progLesson=f.l.id;}startTest(pts.dataset.ptest,false);return;}
+  const pts=e.target.closest("[data-ptest]");if(pts){const f=findTest(pts.dataset.ptest);if(f){const lk=lockedBy(f.l);if(lk&&!/^R:/.test(pts.dataset.ptest)){alert(`Bu test kilitli 🔒\n\nÖnce "${lk.title}" takviyesini bitir. Kilit için en az ${lessonStatus(lk).need} doğru takviye cevabı gerekiyor.`);startTest("R:"+lk.id,false);return;}progLesson=f.l.id;}startTest(pts.dataset.ptest,false);return;}
   if(e.target.closest("[data-ready]")){progReady=true;progRun=null;progLesson=null;progReport=null;progUnk=null;renderProg();window.scrollTo(0,0);return;}
   const uk=e.target.closest("[data-unkview]");if(uk){progUnk=uk.dataset.unkview;progReady=false;progRun=null;progLesson=null;progReport=null;renderProg();return;}
   const um=e.target.closest("[data-unkset]");if(um){unkSet(um.dataset.key,um.dataset.unkset);renderProg();return;}
