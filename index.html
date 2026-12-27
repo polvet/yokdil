@@ -317,10 +317,17 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
       <div class="msg" id="importmsg"></div>
     </div>
     <div class="panel">
-      <h3>Yedek</h3>
-      <p class="hint" style="margin-top:0">İlerlemen bu iPad'de saklanıyor. Başka cihaza taşımak ya da yedeklemek için kodu kopyala; diğer cihazda "Makale ekle" kutusuna yapıştırman yeterli.</p>
+      <h3>☁️ Yedek ve telefona aktarma</h3>
+      <p class="hint" style="margin-top:0">İlerlemen (testler, notlar, ezber kartları, kelimeler) bu cihazda saklanıyor. <b>Drive'a kaydet</b> ile yedek dosyasını Google Drive'a (ya da Dosyalar'a) koy; öbür cihazda <b>Drive'dan yükle</b> ile aç. Yükleme <b>birleştirir</b>: iki cihazdaki çözümler toplanır, hiçbir şey silinmez.</p>
+      <div class="row"><button class="btn primary" id="filebak">☁️ Drive'a kaydet</button><button class="btn" id="filerest">📥 Drive'dan yükle</button></div>
+      <input type="file" id="restfile" accept=".json,application/json,text/plain" hidden>
+      <div class="msg" id="bakmsg"></div>
+      <p class="hint" id="bakinfo"></p>
+      <details><summary class="hint">Kod ile aktarma (eski yöntem)</summary>
+      <p class="hint">Kodu kopyala; diğer cihazda "Makale ekle" kutusuna yapıştır.</p>
       <div class="row"><button class="btn" id="backupbtn">Yedek kodunu kopyala</button></div>
       <textarea id="backupbox" hidden readonly></textarea>
+      </details>
     </div>
   </section>
 </div>
@@ -1112,7 +1119,7 @@ function renderWords(){
   const ks=BYLEVEL[S.wLv].filter(k=>S.wSt==="all"||status(k)===S.wSt);
   $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
-function switchTab(t){S.tab=t;setTimeout(()=>{try{updRuleFab();}catch(_){}},0);for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
+function switchTab(t){S.tab=t;setTimeout(()=>{try{updRuleFab();}catch(_){}try{bakInfo();}catch(_){}},0);for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
   for(const v of ["prog","notes","read","list","words","sents","gen","help"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
   if(t==="prog")renderProg();else{const b=$("#inkbar");if(b)b.hidden=true;}
   if(t==="notes"&&window.YKN)YKN.render();if(t==="help"&&window.YKN)YKN.renderHelp();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
@@ -1215,10 +1222,31 @@ document.addEventListener("click",e=>{
       else{msg.className="msg ok";msg.textContent=`${r.n} makale eklendi. Açılıyor…`;$("#importbox").value="";setTimeout(()=>openArticle(r.first),600);}
     }catch(err){msg.className="msg err";msg.textContent="Kod okunamadı: "+(err.message||"geçersiz kod")+" Kodu eksiksiz kopyaladığından emin ol.";}return;}
   if(e.target.id==="pastebtn"){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{$("#importbox").value=t;}).catch(()=>{$("#importmsg").className="msg err";$("#importmsg").textContent="Panoya erişilemedi; kutuya basılı tutup Yapıştır de.";});}return;}
-  if(e.target.id==="backupbtn"){const code="YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,prog:S.prog,notes:window.YKN?YKN.exportData():null,ez:window.YKE?YKE.exportData():null}}));
+  if(e.target.id==="filebak"){fileBackup(e.target);return;}
+  if(e.target.id==="filerest"){$("#restfile").value="";$("#restfile").click();return;}
+  if(e.target.id==="backupbtn"){const code=backupCode();
     const box=$("#backupbox");box.hidden=false;box.value=code;box.select();
     (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{e.target.textContent="Kopyalandı ✓";}).catch(()=>{e.target.textContent="Kutudaki kodu kopyala";});return;}
 });
+function backupCode(){return "YKB1:"+b64enc(JSON.stringify({kind:"backup",state:{words:S.words,readIds:S.readIds,scores:S.scores,imported:S.imported,dict:S.dict,sents:S.sents,prog:S.prog,notes:window.YKN?YKN.exportData():null,ez:window.YKE?YKE.exportData():null}}));}
+function bakInfo(){const el=$("#bakinfo");if(!el)return;let t=0;try{t=+localStorage.getItem("yk-lastbak")||0;}catch(e){}
+  if(!t){el.textContent="Henüz dosya yedeği alınmadı.";return;}const d=Math.floor((Date.now()-t)/864e5);
+  el.textContent="Son yedek: "+new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+(d>=3?` · ⚠️ ${d} gündür yedek alınmadı`:"");}
+async function fileBackup(btn){const msg=$("#bakmsg");const n=new Date(),p=x=>String(x).padStart(2,"0");
+  const name=`yokdil-yedek-${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}.json`;
+  const blob=new Blob([JSON.stringify({app:"yokdil",v:1,date:n.toISOString(),code:backupCode()})],{type:"application/json"});
+  const ok=()=>{try{localStorage.setItem("yk-lastbak",String(Date.now()));}catch(e){}bakInfo();};
+  try{const f=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"YÖKDİL yedeği"});ok();msg.className="msg ok";msg.textContent="Yedek gönderildi ✓ (Drive'ı ya da \"Dosyalar'a Kaydet\"i seçtiysen dosya orada.)";return;}
+  }catch(err){if(err&&err.name==="AbortError"){msg.className="msg";msg.textContent="Vazgeçildi.";return;}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+  ok();msg.className="msg ok";msg.textContent="Yedek dosyası indirildi: "+name+" — Drive'a yükleyebilirsin.";}
+document.addEventListener("change",e=>{if(e.target.id==="restfile"&&e.target.files&&e.target.files[0]){const msg=$("#bakmsg");const fr=new FileReader();
+    fr.onload=()=>{try{let t=String(fr.result||"");try{const j=JSON.parse(t);if(j&&j.code)t=j.code;}catch(_){}
+      if(!/YKB1:/.test(t))throw new Error("Bu bir YÖKDİL yedek dosyası değil.");
+      const r=importText(t);msg.className="msg ok";msg.textContent=(typeof r==="string"?r:"Yedek yüklendi.")+" Sayfa yenileniyor…";setTimeout(()=>location.reload(),900);}
+      catch(err){msg.className="msg err";msg.textContent="Yüklenemedi: "+(err.message||"dosya okunamadı");}};
+    fr.readAsText(e.target.files[0]);return;}});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.wsel){setStatus(e.target.dataset.wsel,e.target.value);renderWords();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop();});
 window.addEventListener("online",renderNet);window.addEventListener("offline",renderNet);
