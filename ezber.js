@@ -5,7 +5,8 @@
 (function(){
 const D=window.YK_NOTVOCAB;if(!D)return;
 const KEY="yk-ez-v1",MC_NEED=5,TY_NEED=2,MC_GAP=[1,1,2,3,4],KNOWN_GAP=30;
-const CARDS=[...D.words.map(x=>({id:"w:"+x.w,k:"w",...x})),...D.conn.map(x=>({id:"c:"+x.w,k:"c",...x}))];
+const SV=[];try{for(const wk of (window.YK_PROG&&window.YK_PROG.weeks)||[])for(const l of wk.lessons||[])for(const v of l.vocab||[])SV.push({id:"s:"+l.id+":"+v.w,k:"s",lid:l.id,lt:l.title,...v});}catch(_){}
+const CARDS=[...D.words.map(x=>({id:"w:"+x.w,k:"w",...x})),...D.conn.map(x=>({id:"c:"+x.w,k:"c",...x})),...SV];
 const BYID=new Map(CARDS.map(c=>[c.id,c]));
 let E={c:{},np:20,dn:{},deck:"all"};
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.c)E=Object.assign(E,d);}catch(e){}
@@ -14,7 +15,7 @@ for(const id in E.c){const s=E.c[id];if(s.mc===undefined){s.mc=Math.min(MC_NEED,
 const esave=()=>{try{localStorage.setItem(KEY,JSON.stringify(E));}catch(e){}};
 const today=()=>todayStr();
 const addDays=(d,n)=>{const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
-const inDeck=c=>E.deck==="all"||(E.deck==="w"&&c.k==="w")||(E.deck==="c"&&c.k==="c");
+const inDeck=c=>E.deck==="all"||(E.deck==="w"&&c.k==="w")||(E.deck==="c"&&c.k==="c")||(E.deck==="s"&&c.k==="s")||(E.deck.startsWith("s:")&&c.k==="s"&&c.lid===E.deck.slice(2));
 const newToday=()=>E.dn[today()]||0;
 const stage=s=>!s?"new":s.known?"known":s.mc>=MC_NEED?"type":"mc";
 function counts(){const t=today();let due=0,nw=0,known=0,type=0,mc=0;
@@ -22,7 +23,7 @@ function counts(){const t=today();let due=0,nw=0,known=0,type=0,mc=0;
     if(g==="known")known++;else if(g==="type")type++;else mc++;if(inDeck(c)&&s.due<=t)due++;}
   return {due,nw,known,type,mc,newLeft:Math.max(0,Math.min(nw,E.np-newToday())),total:CARDS.length};}
 function buildQueue(){const t=today();const dueC=CARDS.filter(c=>inDeck(c)&&E.c[c.id]&&E.c[c.id].due<=t).sort((a,b)=>E.c[a.id].due.localeCompare(E.c[b.id].due));
-  const left=Math.max(0,E.np-newToday());const nw=CARDS.filter(c=>inDeck(c)&&!E.c[c.id]).slice(0,left);
+  const left=E.deck.startsWith("s:")?1e9:Math.max(0,E.np-newToday());const nw=CARDS.filter(c=>inDeck(c)&&!E.c[c.id]).slice(0,left);
   const q=[];let i=0,j=0;while(i<dueC.length||j<nw.length){if(i<dueC.length)q.push(dueC[i++].id);if(i<dueC.length)q.push(dueC[i++].id);if(j<nw.length)q.push(nw[j++].id);}
   return q;}
 let Q=[],cur=null,mode="mc",opts=[],picked=null,res=null,hintN=0,sess={ok:0,bad:0},view="cards";
@@ -104,7 +105,7 @@ function render(){const b=box();if(b.hidden)return;
       <p class="ezsub">Doğru bildiklerin birkaç gün sonra, bilemediklerin yarın tekrar gelecek.</p>
       <div class="ezopt" style="justify-content:center;margin-top:12px">${c.nw?`<button class="btn primary" data-ez="more">＋ 10 yeni kart daha</button>`:""}<button class="btn" data-ez="close">Kapat</button></div></div>
       ${settings()}</div>`;return;}
-  const s=E.c[cur.id];const g=stage(s);const kind=cur.k==="w"?`Kelime · ${esc(cur.pos)} · ${cur.day}. gün`:`Bağlaç`;
+  const s=E.c[cur.id];const g=stage(s);const kind=cur.k==="w"?`Kelime · ${esc(cur.pos)} · ${cur.day}. gün`:cur.k==="s"?`⭐ Yıldızlı soru kelimesi · ${esc(cur.pos)}`:`Bağlaç`;
   let body;
   if(mode==="mc"){const n=s?s.mc:0;
     body=`<div class="ezk">${kind} · ${g==="new"?"🆕 yeni":"🔘 seçenekli"}</div><div class="ezf" lang="en">${esc(cur.w)}</div>
@@ -124,7 +125,7 @@ function render(){const b=box();if(b.hidden)return;
     <p class="hint" style="text-align:center">Kalan: ${Q.length+1} kart · Bu oturum: ${sess.ok} ✓ · ${sess.bad} ✗</p>${settings()}</div>`;
   if(mode==="type"&&!res){const i=document.getElementById("eztin");if(i&&!("ontouchstart" in window))i.focus();}}
 function settings(){return `<details style="margin-top:14px"><summary class="hint" style="cursor:pointer">⚙️ Ayarlar</summary>
-  <div class="ezopt"><span class="hint" style="margin:0">Kartlar:</span>${[["all","Hepsi"],["w","Kelimeler"],["c","Bağlaçlar"]].map(([k,t])=>`<button class="btn small${E.deck===k?" primary":""}" data-ez="deck" data-v="${k}">${t}</button>`).join("")}</div>
+  <div class="ezopt"><span class="hint" style="margin:0">Kartlar:</span>${[["all","Hepsi"],["w","Kelimeler"],["c","Bağlaçlar"],["s","⭐ Yıldızlı"]].concat(E.deck.startsWith("s:")?[[E.deck,"⭐ Bu ders"]]:[]).map(([k,t])=>`<button class="btn small${E.deck===k?" primary":""}" data-ez="deck" data-v="${k}">${t}</button>`).join("")}</div>
   <div class="ezopt"><span class="hint" style="margin:0">Günde yeni kart:</span>${[10,20,30,40].map(n=>`<button class="btn small${E.np===n?" primary":""}" data-ez="np" data-v="${n}">${n}</button>`).join("")}</div></details>`;}
 function next(){cur=Q.length?BYID.get(Q.shift()):null;picked=null;res=null;hintN=0;
   if(cur){const g=stage(E.c[cur.id]);mode=(g==="type"||g==="known")?"type":"mc";if(mode==="mc")opts=makeOpts(cur);}

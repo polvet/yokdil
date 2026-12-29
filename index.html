@@ -249,6 +249,7 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
 .ibsep{width:1px;height:24px;background:var(--line);margin:0 2px}
 .opt [data-ck]{flex:1}
 .back{background:none;border:0;color:var(--scrub);font:600 .9rem var(--f-ui);cursor:pointer;padding:6px 0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.vitem{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--sheet)}.vitem summary{cursor:pointer;list-style:none}.vitem mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -750,6 +751,7 @@ function renderLesson(el){
   const h=[`<button class="back" data-pback>← Program</button><div class="lesson inkarea" data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
   if(ws.length)h.push(`<section class="block"><h3>Günün kelimeleri</h3><div class="targets">${ws.map(chip).join("")}</div></section>`);
   {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda ${Math.round(200*ERR_MAX)} hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
+  if((l.vocab||[]).length){const V=l.vocab;h.push(`<section class="block vocab"><h3>⭐ Yıldızlı sorularda çıkacak kelimeler (${V.length})</h3><p class="hint" style="margin:2px 0 8px">Yıldızlı testlere girmeden önce bu kelimeleri öğren: 🔤 Kelime hazırlık testleri tam bunları soruyor. Kelimeye dokununca örnek cümle açılır.</p><div class="row" style="margin-bottom:8px"><button class="btn primary" data-vcards="${esc(l.id)}">📇 Bu kelimeleri kartlarla çalış</button></div><div class="vgrid">${V.map(v=>`<details class="vitem"><summary><b lang="en">${esc(v.w)}</b> <span class="hint" style="margin:0">(${esc(v.pos)})</span> — ${esc(v.tr)}</summary><p lang="en" style="margin:6px 0 2px">${esc(v.ex).replace(/\[([^\]]+)\]/,"<mark>$1</mark>")}</p><p class="hint" style="margin:0">${esc(v.extr)}</p></details>`).join("")}</div></section>`);}
   if((l.tests||[]).length){h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
     if(lessonStatus(l).code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">${l.free?"🔁 Pekiştirme testi (önerilen)":"⚠️ Takviye testi (zorunlu)"}</div><div class="s2">Zayıf olduğun konulardan 20 soru</div></div></button>`);
     for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
@@ -950,7 +952,7 @@ function timeBox(){const sec=daySec(todayStr());const pct=Math.min(100,sec/60/GO
   <div class="row" style="margin-top:8px;gap:6px"><button class="btn small" data-tpause>${S.prog.timerPaused?"▶ Devam":"⏸ Duraklat"}</button><button class="btn small" data-tadd>+ Elle ekle</button></div>`;}
 function last7(){const r=[];const d=new Date();for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");r.push([k,daySec(k)]);}return r;}
 
-const tIcon=t=>t.pool?"📦":t.level==="zor"?"⭐":"✏️";
+const tIcon=t=>t.pool?"📦":t.kv?"🔤":t.level==="zor"?"⭐":"✏️";
 const tSub=t=>{const n=liveN(t),c=t.questions.length-n;return `${n} soru${c?` (+${c} bağlaç sorusu ayrıldı)`:""}${t.level==="zor"?" · zor, 5 şık":""}${t.pool?" · ek havuz (isteğe bağlı)":""}`;};
 /* ---- hedef ölçümü: kelime, konu, soru tipi ---- */
 const ERR_MAX=0.10,MASTER_N=40,MASTER_ACC=0.90,UNK_DAYS=5,UNK_SEEN=2,VOCAB_TARGET=2000,TARGET_SCORE=70,TARGET_C=0.625,MIN10=10*60*1000;
@@ -1223,6 +1225,7 @@ document.addEventListener("click",e=>{
     }catch(err){msg.className="msg err";msg.textContent="Kod okunamadı: "+(err.message||"geçersiz kod")+" Kodu eksiksiz kopyaladığından emin ol.";}return;}
   if(e.target.id==="pastebtn"){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{$("#importbox").value=t;}).catch(()=>{$("#importmsg").className="msg err";$("#importmsg").textContent="Panoya erişilemedi; kutuya basılı tutup Yapıştır de.";});}return;}
   if(e.target.id==="filebak"){fileBackup(e.target);return;}
+  {const vc=e.target.closest("[data-vcards]");if(vc){if(window.YKE)YKE.open("s:"+vc.dataset.vcards);return;}}
   if(e.target.id==="filerest"){$("#restfile").value="";$("#restfile").click();return;}
   if(e.target.id==="backupbtn"){const code=backupCode();
     const box=$("#backupbox");box.hidden=false;box.value=code;box.select();
