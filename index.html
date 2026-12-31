@@ -238,6 +238,36 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .crumb span.w2{display:block;font-size:.84rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lesson.tc h4{background:var(--scrub-soft);border-left:6px solid var(--band);border-radius:8px;padding:9px 12px;margin:30px 0 10px}
 .ist .tgrp{margin:0}
+/* ---- sekme ve seviye renkleri ---- */
+#tabband{display:flex;align-items:center;gap:12px;background:var(--band);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+#tabband .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:1.4rem}
+#tabband b{display:block;font-size:1.25rem;font-weight:800;line-height:1.2}
+#tabband span.d{font-size:.9rem;line-height:1.35;display:block;margin-top:2px}
+nav.tabs button.tc{border-bottom:4px solid var(--band)}
+nav.tabs button.tc[aria-selected="true"]{background:var(--band);color:#fff}
+.lvchip.tc{border:2px solid var(--band);color:var(--scrub)}
+.lvchip.tc[aria-pressed="true"]{background:var(--band);color:#fff}
+#article.tc article.sheet{border-top:8px solid var(--band)}
+#article.tc .meta .lv{background:var(--band);color:#fff;border-radius:6px;padding:2px 8px}
+.lvh{display:flex;align-items:center;gap:12px;background:var(--band);color:#fff;border-radius:12px;padding:9px 12px;margin:0 0 10px}
+.lvh .num{flex:none;width:36px;height:36px;border-radius:10px;background:#fff;color:var(--band);display:grid;place-items:center;font:800 1.15rem var(--f-ui)}
+.lvh b{display:block;font-size:1.12rem;line-height:1.2}
+.lvh span.d{font-size:.86rem}
+.lvsec .lvh{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+.lvsec.tc .alist{padding-left:12px;border-left:7px solid var(--scrub-soft)}
+.aitem.rd{background:var(--ok-soft);border-color:var(--ok)}
+.lvcard.tc{border:2px solid var(--band);background:var(--scrub-soft)}
+.lvcard.tc .nm{color:var(--scrub);font-weight:800}
+.lvcard.tc .n{color:var(--ink)}
+.lvcard.tc[aria-pressed="true"]{background:var(--band);box-shadow:none}
+.lvcard.tc[aria-pressed="true"] .nm,.lvcard.tc[aria-pressed="true"] .n{color:#fff}
+#wbox .btn.primary{background:var(--band);border-color:var(--band);color:#fff}
+.wrow{border-left:6px solid var(--line)}
+.wrow.learning{border-color:#d99a1c;background:rgba(234,179,8,.12)}
+.wrow.known{background:var(--ok-soft)}
+.sitem{border-left:7px solid var(--band,var(--line))}
+section.tc>.panel{padding-top:0;overflow:hidden}
+section.tc>.panel>h3{margin:0 -16px 14px;padding:11px 16px;background:var(--scrub-soft);color:var(--scrub);font-size:1rem;text-transform:none;letter-spacing:0}
 .pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
 .pbar i{display:block;height:100%;background:var(--ok)}
 .dtable{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -300,6 +330,8 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
     <div class="row"><button class="timer" id="timer" title="Bugünkü aktif çalışma süresi · dokun: duraklat / devam"></button><span class="stat" id="stat"></span><span class="net" id="net"></span><button class="themebtn" id="themebtn" aria-label="Temayı değiştir"></button></div>
   </header>
 
+  <div id="tabband" class="tc" hidden></div>
+
   <section id="v-prog" hidden>
     <div id="prog"></div>
   </section>
@@ -326,12 +358,15 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
 
   <section id="v-words" hidden>
     <div class="levels" id="levels"></div>
+    <div id="wbox" class="tc">
+    <div class="lvh" id="wlvh"></div>
     <div class="filter" id="wfilter"></div>
     <div class="wlist" id="wlist"></div>
+    </div>
   </section>
 
   <section id="v-sents" hidden>
-    <p class="hint" style="margin:0 0 12px">Kalemle seçip kaydettiğin cümleler. Çevirini yazıp kendini kontrol edebilirsin.</p>
+    <p class="hint" style="margin:0 0 12px">Çevirini yazıp kendini kontrol edebilirsin.</p>
     <div class="slist" id="slist"></div>
   </section>
 
@@ -556,7 +591,7 @@ function tokenize(text,ts,st){
 }
 function openArticle(a,scroll){
   current=a;S.lastId=a.id;S.level=a.lv;save();hidePop();
-  const ts=new Set(targetsOf(a));const L=LEVELS[a.lv-1];
+  const ts=new Set(targetsOf(a));const L=LEVELS[a.lv-1];{const A=$("#article");A.classList.add("tc");A.style.cssText=hk(LVC[a.lv]);}
   const h=[];
   h.push(`<article class="sheet" lang="en"><div class="meta"><span class="lv" lang="tr">Seviye ${a.lv} · ${esc(L.name)}</span><span>${esc(a.topic||"")}</span><span>${a.paragraphs.join(" ").split(/\s+/).length} kelime</span>${S.imported[a.id]?"<span>eklenen</span>":""}</div>`);
   h.push(`<h2 data-ck="t">${tokenize(a.title,ts)}</h2><p class="howto" lang="tr">Sarı kelimeler bu makalenin hedef kelimeleri. Kelimeye dokununca Türkçesi çıkar. Kalemle kelimelerin üzerinden çizerek cümle seçebilirsin; parmakla bir kelimeye dokunup <b>Cümleyi seç</b> de diyebilirsin.</p>`);
@@ -1158,26 +1193,34 @@ function renderUnk(el){promoteCheck();const f=progUnk;const all=Object.entries(S
   h.push(`</div>`);el.innerHTML=h.join("");renderInkbar();}
 
 /* ---- görünümler ---- */
+/* seviye ve sekme renkleri: [ton, doygunluk] */
+const LVC={1:[150,.9],2:[212,1],3:[276,1],4:[18,1.2],5:[352,1.1]};
+function hk(c){return `--h:${c[0]};--k:${c[1]}`;}
+const TABS={prog:[160,.85],notes:[40,1.1,"📒","Notlar","El yazısı ve ders notların, gün gün"],read:[212,1],list:[276,1,"📚","Makaleler","Beş seviye, kolaydan zora"],words:[18,1.2,"🔤","Kelimeler","Seviye seç, bildiklerini işaretle"],sents:[328,1,"✍️","Cümleler","Kalemle seçip kaydettiğin cümleler"],gen:[178,1,"➕","Yeni / Ekle","Makale ekle, yedek al, telefona aktar"],help:[238,.9,"🤖","Destek","Eksik, hata ve isteklerini yaz"]};
+for(const t in TABS){const b=document.querySelector(`nav.tabs [data-tab="${t}"]`),v=document.getElementById("v-"+t);b.classList.add("tc");b.style.cssText=hk(TABS[t]);if(t!=="prog"){v.classList.add("tc");v.style.cssText=hk(TABS[t]);}}
+function tabBand(t){const e=$("#tabband"),c=TABS[t];e.hidden=!c||!c[3];if(e.hidden)return;e.style.cssText=hk(c);e.innerHTML=`<span class="ic">${c[2]}</span><div><b>${c[3]}</b><span class="d">${c[4]}</span></div>`;}
+function lvHead(L,sub){return `<span class="num">${L.n}</span><div><b>${L.name}</b><span class="d">Seviye ${L.n} · ${sub}</span></div>`;}
 function counts(lv){const ks=lv?BYLEVEL[lv]:Object.keys(BANK);let k=0,l=0;for(const x of ks){if(S.words[x]==="known")k++;else if(S.words[x]==="learning")l++;}return {k,l,t:ks.length};}
 function renderStat(){const c=counts();const r=Object.keys(S.readIds).length;$("#stat").textContent=`${r} makale okundu · ${c.k}/${c.t} kelime biliyorsun`;}
 function renderNet(){const on=navigator.onLine;const n=$("#net");n.textContent=on?"çevrimiçi":"çevrimdışı";n.className="net"+(on?" on":"");$("#genoff").hidden=on;}
-function renderChips(){$("#lvchips").innerHTML=LEVELS.map(L=>{const list=levelArticles(L.n);const r=list.filter(a=>S.readIds[a.id]).length;return `<button class="lvchip" data-lv="${L.n}" aria-pressed="${S.level===L.n}">${L.n} · ${L.name} <span style="opacity:.75">${r}/${list.length}</span></button>`;}).join("");}
+function renderChips(){$("#lvchips").innerHTML=LEVELS.map(L=>{const list=levelArticles(L.n);const r=list.filter(a=>S.readIds[a.id]).length;return `<button class="lvchip tc" style="${hk(LVC[L.n])}" data-lv="${L.n}" aria-pressed="${S.level===L.n}">${L.n} · ${L.name} <span style="opacity:.75">${r}/${list.length}</span></button>`;}).join("");}
 function renderHint(){const L=LEVELS[S.level-1];const list=levelArticles(S.level);const r=list.filter(a=>S.readIds[a.id]).length;const c=counts(S.level);
   let t=`${L.desc} Bu seviyede ${list.length} makalenin ${r} tanesini okudun.`;
   if(S.level<5&&(r>=Math.min(8,list.length)||c.k/c.t>=0.7))t+=` Bir üst seviyeye geçmeye hazırsın.`;
   $("#lvhint").textContent=t;}
 function renderList(){
   $("#lvlist").innerHTML=LEVELS.map(L=>{const list=levelArticles(L.n);const r=list.filter(a=>S.readIds[a.id]).length;
-    return `<div class="lvsec"><h4>Seviye ${L.n} · ${L.name}</h4><div class="sub">${r}/${list.length} okundu</div><div class="alist">${list.map(a=>{const sc=S.scores[a.id];return `<button class="aitem" data-open="${esc(a.id)}"><div><div class="tt">${esc(a.title)}</div><div class="s2">${esc(a.topic||"")}${S.imported[a.id]?" · eklenen":""}</div></div><span class="badge">${S.readIds[a.id]?"Okundu ✓":""}${sc?` ${sc.c}/${sc.t}`:""}</span></button>`;}).join("")}</div></div>`;}).join("");
+    return `<div class="lvsec tc" style="${hk(LVC[L.n])}"><div class="lvh">${lvHead(L,r+"/"+list.length+" makale okundu")}</div><div class="alist">${list.map(a=>{const sc=S.scores[a.id];return `<button class="aitem${S.readIds[a.id]?" rd":""}" data-open="${esc(a.id)}"><div><div class="tt">${esc(a.title)}</div><div class="s2">${esc(a.topic||"")}${S.imported[a.id]?" · eklenen":""}</div></div><span class="badge">${S.readIds[a.id]?"Okundu ✓":""}${sc?` ${sc.c}/${sc.t}`:""}</span></button>`;}).join("")}</div></div>`;}).join("");
 }
 function renderWords(){
-  $("#levels").innerHTML=LEVELS.map(L=>{const c=counts(L.n);return `<button class="lvcard" data-lvcard="${L.n}" aria-pressed="${S.wLv===L.n}"><div class="n">Seviye ${L.n}</div><div class="nm">${L.name}</div><div class="n">${c.k}/${c.t} biliyor · ${c.l} öğreniyor</div><div class="meter"><i class="k" style="width:${c.k/c.t*100}%"></i><i class="l" style="width:${c.l/c.t*100}%"></i></div></button>`;}).join("");
+  $("#levels").innerHTML=LEVELS.map(L=>{const c=counts(L.n);return `<button class="lvcard tc" style="${hk(LVC[L.n])}" data-lvcard="${L.n}" aria-pressed="${S.wLv===L.n}"><div class="n">Seviye ${L.n}</div><div class="nm">${L.name}</div><div class="n">${c.k}/${c.t} biliyor · ${c.l} öğreniyor</div><div class="meter"><i class="k" style="width:${c.k/c.t*100}%"></i><i class="l" style="width:${c.l/c.t*100}%"></i></div></button>`;}).join("");
+  {const L=LEVELS[S.wLv-1],c=counts(L.n);$("#wbox").style.cssText=hk(LVC[L.n]);$("#wlvh").innerHTML=lvHead(L,`${c.t} kelime, ${c.k} tanesini biliyorsun`);}
   const f=[["all","Hepsi"],["new","Yeni"],["learning","Öğreniyorum"],["known","Biliyorum"]];
   $("#wfilter").innerHTML=f.map(([v,t])=>`<button class="btn small${S.wSt===v?" primary":""}" data-wst="${v}">${t}</button>`).join("");
   const ks=BYLEVEL[S.wLv].filter(k=>S.wSt==="all"||status(k)===S.wSt);
-  $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st==="known"?"known":""}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
+  $("#wlist").innerHTML=ks.length?ks.map(k=>{const st=status(k);return `<div class="wrow ${st}"><div><b>${esc(k)}</b><span class="t">${esc(BANK[k].tr)}</span></div><select data-wsel="${esc(k)}" aria-label="${esc(k)} durumu"><option value="new"${st==="new"?" selected":""}>Yeni</option><option value="learning"${st==="learning"?" selected":""}>Öğreniyorum</option><option value="known"${st==="known"?" selected":""}>Biliyorum</option></select></div>`;}).join(""):`<div class="empty">Bu filtrede kelime yok.</div>`;
 }
-function switchTab(t){S.tab=t;setTimeout(()=>{try{updRuleFab();}catch(_){}try{bakInfo();}catch(_){}},0);for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
+function switchTab(t){S.tab=t;tabBand(t);setTimeout(()=>{try{updRuleFab();}catch(_){}try{bakInfo();}catch(_){}},0);for(const b of document.querySelectorAll("nav.tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);
   for(const v of ["prog","notes","read","list","words","sents","gen","help"])$("#v-"+v).hidden=v!==t;hidePop();if(window.YKN)YKN.close();
   if(t==="prog")renderProg();else{const b=$("#inkbar");if(b)b.hidden=true;}
   if(t==="notes"&&window.YKN)YKN.render();if(t==="help"&&window.YKN)YKN.renderHelp();if(t==="list")renderList();if(t==="sents")renderSents();if(t==="words")renderWords();if(t==="read"){renderChips();renderHint();}
