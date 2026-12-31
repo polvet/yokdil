@@ -197,6 +197,47 @@ textarea{width:100%;min-height:110px;font:.85rem var(--f-mono);border:1px solid 
 .lesson p,.lesson li{font-size:1.02rem;line-height:1.6}
 .lesson .ex{background:var(--paper);border-left:3px solid var(--scrub);padding:8px 12px;border-radius:6px;font-family:var(--f-read);font-size:1.08rem}
 .lesson .tbl{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.98rem}.lesson .tbl th,.lesson .tbl td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}.lesson .tbl th{background:var(--scrub-soft);font:600 .88rem var(--f-ui)}.lesson .tbl td span[lang=en]{font-family:var(--f-read)}
+/* ---- konu renkleri: her haftanın kendi rengi; dolu şerit = ana konu, açık ton = ders, beyaz = test ---- */
+:root{--tL:93%;--tS:62%;--xL:30%;--xS:60%}
+@media (prefers-color-scheme: dark){:root:not([data-theme]){--tL:19%;--tS:30%;--xL:76%;--xS:62%}}
+:root[data-theme="dark"]{--tL:19%;--tS:30%;--xL:76%;--xS:62%}
+:root[data-theme="book"]{--tL:87%;--tS:48%}
+.tc{--band:hsl(var(--h) calc(58% * var(--k)) 31%);--scrub:hsl(var(--h) calc(var(--xS) * var(--k)) var(--xL));--scrub-soft:hsl(var(--h) calc(var(--tS) * var(--k)) var(--tL))}
+.stage{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font:700 .95rem var(--f-ui);color:var(--muted)}
+.stage::after{content:"";flex:1;height:1px;background:var(--line)}
+.wk.tc{border:2px solid var(--band);border-radius:14px;margin-bottom:12px;overflow:clip;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.wk.tc.now{box-shadow:0 0 0 3px var(--scrub-soft)}
+.wk.tc.done{opacity:1}
+.tc>.wkh{background:var(--band);color:#fff;align-items:center;gap:12px;padding:12px 14px}
+.tc.open>.wkh{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+.tc>.wkh .wmain{flex:1;min-width:0}
+.tc>.wkh .num{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;color:var(--band);display:grid;place-items:center;font:800 1.35rem var(--f-ui)}
+.tc>.wkh .wt{font-size:1.25rem;font-weight:800;line-height:1.2;margin:0}
+.tc>.wkh .wv,.tc>.wkh .wn,.tc>.wkh .wr{color:#fff}
+.tc>.wkh .wv{font-size:.9rem;margin-top:3px}
+.tc>.wkh .wn{font:500 .78rem var(--f-ui);text-transform:none;letter-spacing:0;margin-top:4px}
+.tc>.wkh .tag{background:#fff;color:var(--band)}
+.tc>.wkh .chev{font-size:1.2rem;display:inline-block;transition:transform .15s}
+.tc.open>.wkh .chev{transform:rotate(180deg)}
+.tc .wkb{border-top:0;gap:12px}
+.tc .drw{border:1px solid var(--scrub);border-left:7px solid var(--band);overflow:hidden;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 110px)}
+.tc .drw>summary{background:var(--scrub-soft);justify-content:flex-start}
+.tc .drw>summary>div{flex:1;min-width:0}
+.tc .drw>summary .tt{font-size:1.08rem;font-weight:700;color:var(--scrub)}
+.tc .drw>summary .s2{color:var(--ink)}
+.tc .drw>summary .ln{flex:none;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font:700 1rem var(--f-ui)}
+.tc .drwb{padding:10px 12px 14px 20px}
+.tc .drwb .litem{background:var(--sheet)}
+.tc .drwb .litem .tt{font-weight:500}
+.tgrp{font:700 .84rem var(--f-ui);color:var(--scrub);margin:10px 0 0}
+.tgrp:first-child{margin-top:0}
+.crumb{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:10px;background:var(--band);color:#fff;border-radius:12px;padding:8px 12px;margin:4px 0 0;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.crumb .num{flex:none;min-width:30px;height:30px;padding:0 5px;border-radius:8px;background:#fff;color:var(--band);display:grid;place-items:center;font:800 1rem var(--f-ui)}
+.crumb>div{min-width:0}
+.crumb b{display:block;font-size:1rem;line-height:1.25}
+.crumb span.w2{display:block;font-size:.84rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson.tc h4{background:var(--scrub-soft);border-left:6px solid var(--band);border-radius:8px;padding:9px 12px;margin:30px 0 10px}
+.ist .tgrp{margin:0}
 .pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
 .pbar i{display:block;height:100%;background:var(--ok)}
 .dtable{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -696,6 +737,16 @@ function nextStep(){for(const w of P.weeks){for(const l of w.lessons||[]){if(l.f
     if(needsReview(l))return {kind:"test",l,t:virtualTest("V:"+l.id).t,review:true};}
     if(weekExamOpen(w)){for(let k=1;k<=weekParts(w);k++)if(!S.prog.tests["W:"+w.n+":"+k]){const f=weekTest("W:"+w.n+":"+k);return {kind:"test",l:f.l,t:f.t,wexam:true};}}}
   return null;}
+/* konu kimliği: kısa ad, alt satır, renk tonu (h), doygunluk (k) */
+const TOPIC={1:["Zamanlar 1","Simple ve Continuous",212,1],2:["Zamanlar 2","Perfect: has / had / will have + V3",276,1],3:["Modals + Passive","can, must, should… ve edilgen yapı",18,1.2],4:["If + Wish","ve Gerund / Infinitive",178,1],5:["Relative + Noun clauses","who, which, that… ve kısaltmalar",328,1],6:["Bağlaçlar","zıtlık, sebep-sonuç, amaç, ekleme",356,1],7:["Edatlar, sıfat / zarf","karşılaştırma, quantifiers, zamirler",80,.8],8:["Soru tipleri","cümle tamamlama, çeviri, okuma",238,.9],98:["İstek testleri","sohbette istediğin konular",40,1.1],99:["Notlarım","kendi kelimelerin ve bağlaçların",145,.8]};
+function topic(w){const t=TOPIC[w.n];if(t)return {name:t[0],sub:t[1],h:t[2],k:t[3]};
+  return w.stage==="Deneme"?{name:"Denemeler",sub:w.title,h:210,k:.35}:{name:w.title,sub:"",h:160,k:.7};}
+function tcVar(w){const t=topic(w);return `style="--h:${t.h};--k:${t.k}"`;}
+function stageName(w){return w.extra?"Ek çalışmalar":w.stage==="Konu"?"Konular":"Soru tipleri ve denemeler";}
+function lesNo(l){const m=/^Ders (\d+) · (.*)$/.exec(l.title);return m?{n:m[1],t:m[2]}:{n:"",t:l.title};}
+function crumb(w,l,last){const t=topic(w);return `<div class="crumb tc" ${tcVar(w)}><span class="num">${w.extra?(w.icon||"📒"):w.n}</span><div><b>${esc(t.name)}</b><span class="w2">${esc([l&&(last&&lesNo(l).n?"Ders "+lesNo(l).n:l.title),last].filter(Boolean).join(" › "))}</span></div></div>`;}
+function testGroup(t){return t.pool?"Ek havuz (isteğe bağlı)":t.kv?"Kelime hazırlık":/^⭐/.test(t.title)?"Yıldızlı testler (sınav tarzı, zor)":"Konu testleri";}
+function goTo(sel){const e=document.querySelector(sel);if(e)e.scrollIntoView({block:"start"});return !!e;}
 function renderProg(){
   const el=$("#prog");
   if(progRun){renderPTest(el);return;}
@@ -718,19 +769,24 @@ function renderProg(){
   if(nx)h.push(`<div class="row" style="margin-bottom:14px"><button class="btn primary" data-continue>Kaldığın yerden devam →</button><span class="hint" style="margin:0">${nx.gate?"⚠️ Zorunlu: ":nx.review?"🔁 Sıradaki: ":nx.wexam?"🏁 Sıradaki: ":"Sıradaki: "}${esc(nx.kind==="lesson"?nx.l.title:nx.t.title)}</span></div>`);
   else h.push(`<p class="hint" style="margin:0 0 14px">Eklenen tüm dersleri ve testleri bitirdin. Sıradaki dersler Claude ile çalıştıkça buraya eklenecek.</p>`);
   const open=S.prog.openWk||(cw&&cw.n);
-  for(const w of P.weeks){const isNow=cw&&w.n===cw.n;const isDone=!!S.prog.weeks[w.n];const sv=S.prog.solvedW[w.n]||0;const nl=(w.lessons||[]).length;
-    h.push(`<div class="wk${isNow?" now":""}${isDone?" done":""}"><button class="wkh" data-wk="${w.n}"><div><div class="wn">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}${isNow?'<span class="tag">bu hafta</span>':""}${isDone?'<span class="tag d">bitti ✓</span>':""}</div><div class="wt">${esc(w.title)}</div><div class="wv">Kelime: ${esc(w.vocab)}</div></div><div class="wr">${sv}/${w.target} soru<br>${nl} ders</div></button>`);
+  let stg="";
+  for(const w of P.weeks){const isNow=cw&&w.n===cw.n;const isDone=!!S.prog.weeks[w.n];const sv=S.prog.solvedW[w.n]||0;const nl=(w.lessons||[]).length;const tp=topic(w);
+    if(stageName(w)!==stg){stg=stageName(w);h.push(`<div class="stage">${stg}</div>`);}
+    h.push(`<div class="wk tc${open===w.n?" open":""}${isNow?" now":""}${isDone?" done":""}" ${tcVar(w)} data-wkc="${w.n}"><button class="wkh" data-wk="${w.n}" aria-expanded="${open===w.n}"><span class="num">${w.extra?(w.icon||"📒"):w.n}</span><div class="wmain"><div class="wt">${esc(tp.name)}</div>${tp.sub?`<div class="wv">${esc(tp.sub)}</div>`:""}<div class="wn">${w.extra?"":"Hafta "+w.n+" · "}${esc(w.label)}${isNow?'<span class="tag">bu hafta</span>':""}${isDone?'<span class="tag">bitti ✓</span>':""}</div></div><div class="wr">${sv}/${w.target} soru<br>${nl} ders<br><span class="chev">▾</span></div></button>`);
     if(open===w.n){h.push(`<div class="wkb">`);
+      if(w.vocab)h.push(`<div class="hint" style="margin:0">Kelime konusu: ${esc(w.vocab)}</div>`);
       if(w.note)h.push(`<div class="hint" style="margin:0">📌 ${esc(w.note)}</div>`);
       h.push(`<div class="pbar"><i style="width:${Math.min(100,sv/Math.max(1,w.target)*100)}%"></i></div>`);
       const nxt=nextStep();const nxId=nxt?(nxt.wexam?"W"+w.n:nxt.l.id):null;
       for(const l of w.lessons||[]){const ld=!!S.prog.lessons[l.id];const st=lessonStatus(l);const lk=lockedBy(l);
         const req=(l.tests||[]).filter(t=>!t.pool),dn=req.filter(t=>{const r=S.prog.tests[t.id];return r&&r.t>=liveN(t);}).length;
-        h.push(drwOpen("L:"+l.id,nxId===l.id||(st.code==="rem"&&!l.free)||!!l.istek,`<div class="tt">${lk?"🔒 ":l.cjSet?"":l.free?"🔗 ":"📘 "}${esc(l.title)}</div><div class="s2">${dn}/${req.length} test bitti · ${st.label}</div>`));
-        h.push(`<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">${lk?"🔒":"📘"} ${esc(l.title)}</div><div class="s2">${(l.tests||[]).length} test · ${(l.words||[]).length} kelime · ${st.label}</div></div><span class="badge">${ld?"Okundu ✓":""}</span></button>`);
+        h.push(drwOpen("L:"+l.id,nxId===l.id||(st.code==="rem"&&!l.free)||!!l.istek,`<div class="tt">${lk?"🔒 ":""}${esc(lesNo(l).t)}</div><div class="s2">${lesNo(l).n?"Ders "+lesNo(l).n+" · ":""}${dn}/${req.length} test bitti · ${st.label}</div>`,lesNo(l).n));
+        h.push(`<div class="tgrp">Konu anlatımı</div>`);let tg="";
+        h.push(`<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">${lk?"🔒":"📖"} Dersi oku</div><div class="s2">${(l.words||[]).length?(l.words||[]).length+" kelime · ":""}${(l.tests||[]).length} test</div></div><span class="badge">${ld?"Okundu ✓":""}</span></button>`);
         if(st.code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">${l.free?"🔁 Pekiştirme testi (önerilen)":"⚠️ Takviye testi (zorunlu)"}</div><div class="s2">${esc(st.detail)}</div></div><span class="badge">${(S.prog.rem["R:"+l.id]&&S.prog.rem["R:"+l.id].n)||0} çözüldü</span></button>`);
         if(needsReview(l))h.push(`<button class="litem" data-ptest="V:${esc(l.id)}"><div><div class="tt">🔁 Önceki konuların tekrar testi</div><div class="s2">20 soru · önceki derslerden karışık</div></div></button>`);
         for(const t of l.tests||[]){const r=S.prog.tests[t.id];
+          if(testGroup(t)!==tg){tg=testGroup(t);h.push(`<div class="tgrp">${tg}</div>`);}
           h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
         h.push(`</div></details>`);}
       if(!nl)h.push(`<div class="empty">Bu haftanın dersleri Claude ile çalıştıkça buraya eklenecek.</div>`);
@@ -743,18 +799,18 @@ function renderProg(){
   el.querySelectorAll("details[data-drw]>summary").forEach(sm=>sm.addEventListener("click",()=>{const d=sm.parentElement;S.prog.drw=S.prog.drw||{};S.prog.drw[d.dataset.drw]=!d.open;save();}));
 }
 /* çekmece: kayıtlı durum yoksa varsayılan (sıradaki ders açık) */
-function drwOpen(id,def,head){const m=S.prog.drw||{};const o=id in m?m[id]:def;
-  return `<details class="drw" data-drw="${esc(id)}"${o?" open":""}><summary><div>${head}</div><span class="chev">▾</span></summary><div class="drwb">`;}
+function drwOpen(id,def,head,no){const m=S.prog.drw||{};const o=id in m?m[id]:def;
+  return `<details class="drw" data-drw="${esc(id)}"${o?" open":""}><summary>${no?`<span class="ln">${no}</span>`:""}<div>${head}</div><span class="chev">▾</span></summary><div class="drwb">`;}
 function renderLesson(el){
   const f=findLesson(progLesson);if(!f){progLesson=null;renderProg();return;}
   const {w,l}=f;const ld=!!S.prog.lessons[l.id];const ws=(l.words||[]).filter(k=>BANK[k]);
-  const h=[`<button class="back" data-pback>← Program</button><div class="lesson inkarea" data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
+  const h=[`<button class="back" data-pback>← Program</button>${crumb(w,l,"")}<div class="lesson tc inkarea" ${tcVar(w)} data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
   if(ws.length)h.push(`<section class="block"><h3>Günün kelimeleri</h3><div class="targets">${ws.map(chip).join("")}</div></section>`);
   {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda ${Math.round(200*ERR_MAX)} hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
   if((l.vocab||[]).length){const V=l.vocab;h.push(`<section class="block vocab"><h3>⭐ Yıldızlı sorularda çıkacak kelimeler (${V.length})</h3><p class="hint" style="margin:2px 0 8px">Yıldızlı testlere girmeden önce bu kelimeleri öğren: 🔤 Kelime hazırlık testleri tam bunları soruyor. Kelimeye dokununca örnek cümle açılır.</p><div class="row" style="margin-bottom:8px"><button class="btn primary" data-vcards="${esc(l.id)}">📇 Bu kelimeleri kartlarla çalış</button></div><div class="vgrid">${V.map(v=>`<details class="vitem"><summary><b lang="en">${esc(v.w)}</b> <span class="hint" style="margin:0">(${esc(v.pos)})</span> — ${esc(v.tr)}</summary><p lang="en" style="margin:6px 0 2px">${esc(v.ex).replace(/\[([^\]]+)\]/,"<mark>$1</mark>")}</p><p class="hint" style="margin:0">${esc(v.extr)}</p></details>`).join("")}</div></section>`);}
-  if((l.tests||[]).length){h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
+  if((l.tests||[]).length){let tg="";h.push(`<section class="block"><h3>Testler</h3><div class="alist">`);
     if(lessonStatus(l).code==="rem")h.push(`<button class="litem" data-ptest="R:${esc(l.id)}"><div><div class="tt">${l.free?"🔁 Pekiştirme testi (önerilen)":"⚠️ Takviye testi (zorunlu)"}</div><div class="s2">Zayıf olduğun konulardan 20 soru</div></div></button>`);
-    for(const t of l.tests){const r=S.prog.tests[t.id];h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
+    for(const t of l.tests){const r=S.prog.tests[t.id];if(testGroup(t)!==tg){tg=testGroup(t);h.push(`<div class="tgrp">${tg}</div>`);}h.push(`<button class="litem" data-ptest="${esc(t.id)}"><div><div class="tt">${tIcon(t)} ${esc(t.title)}</div><div class="s2">${tSub(t)}</div></div><span class="badge">${r?`${r.c}/${r.t}`:""}</span></button>`);}
     h.push(`</div></section>`);}
   h.push(`<div class="done-row"><button class="btn primary" data-ldone="${esc(l.id)}">${ld?"Ders okundu ✓":"Dersi okudum"}</button>${(l.tests||[]).length?`<button class="btn" data-ptest="${esc(l.tests[0].id)}">Teste başla →</button>`:""}</div></div>`);
   el.innerHTML=h.join("");
@@ -822,7 +878,7 @@ function wrongBlock(q,a){const why=q.why&&q.why[q.options[a]];
   <div class="wy-ok"><div class="wy-h">✓ Doğrusu: ${"ABCDE"[q.answer]}) <b>${esc(q.options[q.answer])}</b></div><div>${esc(q.explain||"")}</div></div>${q.rule?`<div class="wy-rule">🔑 Püf noktası: ${esc(q.rule)}</div>`:""}</div>`;}
 function secHTML(html,secs){const parts=html.split(/(?=<h4)/);return secs.map(n=>parts.find(p=>p.replace(/<[^>]+>/g,"").trim().startsWith(n+")"))||"").join("");}
 function renderIstek(el){const iw=P.weeks.find(w=>w.istek);if(!iw){progIstek=false;renderProg();return;}
-  const h=[`<button class="back" data-pback>← Program</button><div class="lesson"><div class="meta"><span class="lv">📝 İstek testleri</span><span>sohbette istediğin konular</span></div><h2>İstek testleri</h2><div class="row" style="margin:0 0 10px"><a class="btn primary" href="./konu.html#testler">📝 Testleri etkileşimli sayfada aç</a><a class="btn" href="./konu.html">📘 is/are + to konu sayfası</a></div><p class="hint" style="margin-top:0">Konuyu oku → teste geç. Yanlış yaptığın her soruda: neden yanlış, doğrusu, püf noktası ve cümlenin Türkçesi çıkar.</p>`];
+  const h=[`<button class="back" data-pback>← Program</button>${crumb(iw,null,"sohbette istediğin konular")}<div class="lesson tc" ${tcVar(iw)}><div class="meta"><span class="lv">📝 İstek testleri</span><span>sohbette istediğin konular</span></div><h2>İstek testleri</h2><div class="row" style="margin:0 0 10px"><a class="btn primary" href="./konu.html#testler">📝 Testleri etkileşimli sayfada aç</a><a class="btn" href="./konu.html">📘 is/are + to konu sayfası</a></div><p class="hint" style="margin-top:0">Konuyu oku → teste geç. Yanlış yaptığın her soruda: neden yanlış, doğrusu, püf noktası ve cümlenin Türkçesi çıkar.</p>`];
   for(const l of iw.lessons||[]){
     h.push(`<div class="ist"><div class="ist-h">${esc(l.title)}</div>${l.sum?`<div class="ist-s" lang="en">${esc(l.sum)}</div>`:""}<button class="litem" data-lesson="${esc(l.id)}"><div><div class="tt">📌 Konuyu oku (kısa ve pratik)</div><div class="s2">2–3 dakika</div></div></button>`);
     for(const t of l.tests||[]){const r=S.prog.tests[t.id];
@@ -831,7 +887,7 @@ function renderIstek(el){const iw=P.weeks.find(w=>w.istek);if(!iw){progIstek=fal
   h.push(`</div>`);el.innerHTML=h.join("");afterProgRender(el);}
 function renderPTest(el){
   const f=findTest(progRun.id);if(!f){progRun=null;renderProg();return;}
-  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button><div class="lesson"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>${l.html&&!/^[RVW]/.test(l.id)?`${t.sec&&t.sec.length?`<details class="recap rulebox"${Object.keys(progRun.ans||{}).length?"":" open"}><summary>🔑 Bu testin kuralı (aç / kapa)</summary><div class="recap-b">${secHTML(l.html,t.sec)}</div></details>`:""}<details class="recap"><summary>📖 Bütün dersi aç (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:""}`];
+  const {w,l,t}=f;const h=[`<button class="back" data-tback>← ${esc(l.title)}</button>${crumb(w,l,t.title)}<div class="lesson tc" ${tcVar(w)}><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" "+esc(w.label):"Hafta "+w.n}</span><span>${progRun.retry?"Yanlışları tekrar":"Test"}</span><span>${progRun.idx.length} soru</span></div><h2>${esc(t.title)}</h2>${l.html&&!/^[RVW]/.test(l.id)?`${t.sec&&t.sec.length?`<details class="recap rulebox"${Object.keys(progRun.ans||{}).length?"":" open"}><summary>🔑 Bu testin kuralı (aç / kapa)</summary><div class="recap-b">${secHTML(l.html,t.sec)}</div></details>`:""}<details class="recap"><summary>📖 Bütün dersi aç (aç / kapa)</summary><div class="recap-b">${l.html}</div></details>`:""}`];
   progRun.idx.forEach((qi,n)=>{const q=t.questions[qi];const a=progRun.ans[qi];
     h.push(`<div class="q inkarea" data-ink="T:${esc(t.id)}:${qi}"><div class="kind">${esc(q.type||"Soru")}</div><p class="qt">${n+1}. <span data-ck="q${qi}" lang="en">${tokenize(q.q,new Set())}</span></p><div class="opts">${q.options.map((o,oi)=>{let c="opt";if(a!==undefined){if(oi===q.answer)c+=" right";else if(oi===a)c+=" wrong";}
       return `<button class="${c}" data-pt="${qi}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span>${isEn(o)?`<span data-ck="o${qi}_${oi}" lang="en">${tokenize(o,new Set())}</span>`:`<span>${esc(o)}</span>`}</button>`;}).join("")}</div>${a===q.answer?`<div class="okbox">✓ Doğru. ${esc(q.explain||"")}${q.rule?`<div class="wy-rule">🔑 ${esc(q.rule)}</div>`:""}</div>`+fullBlock(q,qi):""}${a!==undefined&&a!==q.answer?wrongBlock(q,a)+fullBlock(q,qi):""}<div class="qtools"><button class="qtb" data-ask="${qi}">🤖 Claude'a sor</button><button class="qtb" data-qnote="${qi}">📒 Not al</button></div></div>`);});
@@ -1188,7 +1244,7 @@ document.addEventListener("click",e=>{
   /* program */
   const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
-  const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();return;}
+  const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();goTo(`[data-wkc="${n}"]`);return;}
   const wd=e.target.closest("[data-wkdone]");if(wd){const n=wd.dataset.wkdone;if(S.prog.weeks[n])delete S.prog.weeks[n];else S.prog.weeks[n]=Date.now();save();renderProg();return;}
   const ls=e.target.closest("[data-lesson]");if(ls){const lf=findLesson(ls.dataset.lesson);const lk=lf&&lockedBy(lf.l);if(lk){alert(`Bu ders kilitli 🔒\n\n"${lk.title}" konusunda hata oranın eşiğin üstünde. Önce o dersin takviye testlerini çözüp konuyu geçmelisin.\n\nKilidi açmak için en az ${lessonStatus(lk).need} takviye sorusunu daha doğru çözmen gerekiyor.`);startTest("R:"+lk.id,false);return;}progLesson=ls.dataset.lesson;progRun=null;renderProg();window.scrollTo(0,0);return;}
   const ldn=e.target.closest("[data-ldone]");if(ldn){const id=ldn.dataset.ldone;if(S.prog.lessons[id])delete S.prog.lessons[id];else{S.prog.lessons[id]=Date.now();const f=findLesson(id);if(f)for(const k of f.l.words||[])if(BANK[k]&&status(k)==="new")S.words[k]="learning";}save();renderStat();renderProg();return;}
@@ -1199,7 +1255,7 @@ document.addEventListener("click",e=>{
   const prt=e.target.closest("[data-pretry]");if(prt){startTest(prt.dataset.pretry,true);return;}
   const prs=e.target.closest("[data-prestart]");if(prs){startTest(prs.dataset.prestart,false);return;}
   if(e.target.closest("[data-tback]")){progRun=null;if(progIstek)progLesson=null;renderProg();window.scrollTo(0,0);return;}
-  if(e.target.closest("[data-pback]")){const inIst=progIstek&&(progLesson||progRun);progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;if(!inIst)progIstek=false;renderProg();window.scrollTo(0,0);return;}
+  if(e.target.closest("[data-pback]")){const from=progLesson;const inIst=progIstek&&(progLesson||progRun);progRun=null;progLesson=null;progReport=null;progReady=false;progUnk=null;if(!inIst)progIstek=false;renderProg();window.scrollTo(0,0);if(from&&!progIstek)goTo(`[data-drw="L:${from}"]`);return;}
   const rp=e.target.closest("[data-report]");if(rp){progReport=rp.dataset.report;progRun=null;progLesson=null;renderProg();return;}
   const ri=e.target.closest("[data-retryidx]");if(ri){startTestIdx(ri.dataset.retryidx,ri.dataset.idx.split(",").map(Number));return;}
   if(e.target.closest("[data-repcopy]")){const txt=reportText(progReport,reportData(progReport));const box=$("#repbox");box.hidden=false;box.value=txt;box.select();const b=e.target.closest("[data-repcopy]");
