@@ -328,6 +328,11 @@ canvas.ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:
 .ib.main.on{background:var(--scrub);color:var(--sheet);border-color:var(--scrub)}
 .ibsep{width:1px;height:24px;background:var(--line);margin:0 2px}
 .opt [data-ck]{flex:1}
+.mini{display:flow-root}
+.minibox{border:2px solid var(--scrub);border-radius:12px;margin:14px 0 22px;background:var(--sheet);overflow:hidden}
+.minih{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--scrub-soft);border:0;padding:12px 14px;min-height:48px;cursor:pointer}
+.minih b{flex:1}.minih .chev{transition:transform .15s}.minih[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.minib{padding:4px 14px 14px}
 .back{background:none;border:0;color:var(--scrub);font:600 .9rem var(--f-ui);cursor:pointer;padding:6px 0}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.vitem{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--sheet)}.vitem summary{cursor:pointer;list-style:none}.vitem mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 2px}
 </style>
@@ -772,7 +777,7 @@ function curWeek(){const t=todayStr();const ws=P.weeks.filter(w=>!w.extra);if(!w
 function daysLeft(){return Math.max(0,Math.round((new Date(P.exam+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/864e5));}
 function findLesson(id){for(const w of P.weeks)for(const l of w.lessons||[])if(l.id===id)return {w,l};return null;}
 function findTest(id){if(/^W:/.test(id))return weekTest(id);if(/^[RV]:/.test(id))return virtualTest(id);return findTestReal(id);}
-function findTestReal(id){for(const w of P.weeks)for(const l of w.lessons||[])for(const t of l.tests||[])if(t.id===id)return {w,l,t};return null;}
+function findTestReal(id){for(const w of P.weeks)for(const l of w.lessons||[])for(const t of [...(l.tests||[]),...(l.mini||[])])if(t.id===id)return {w,l,t};return null;}
 function testsOf(w){const r=[];for(const l of w.lessons||[])for(const t of l.tests||[])r.push(t);return r;}
 function nextStep(){for(const w of P.weeks){for(const l of w.lessons||[]){if(l.free)continue;if(!S.prog.lessons[l.id])return {kind:"lesson",l};
     for(const t of (l.tests||[]).filter(t=>!t.pool)){const r=S.prog.tests[t.id];if(!r||r.t<liveN(t))return {kind:"test",l,t};}
@@ -845,10 +850,29 @@ function renderProg(){
 /* çekmece: kayıtlı durum yoksa varsayılan (sıradaki ders açık) */
 function drwOpen(id,def,head,no){const m=S.prog.drw||{};const o=id in m?m[id]:def;
   return `<details class="drw" data-drw="${esc(id)}"${o?" open":""}><summary>${no?`<span class="ln">${no}</span>`:""}<div>${head}</div><span class="chev">▾</span></summary><div class="drwb">`;}
+/* v54: her konunun hemen altında mini test (lesson.mini, sec = bölüm no). Kilide sayılmaz, rapora yazılır. */
+const miniSt=id=>{const m=S.prog.mini||(S.prog.mini={});return m[id]||(m[id]={ans:{},open:false});};
+function withMini(l){const ms=l.mini||[];if(!ms.length)return l.html||"";
+  return (l.html||"").split(/(?=<h4)/).map(p=>{const tx=p.replace(/<[^>]+>/g,"").trim();const t=ms.find(m=>tx.startsWith(m.sec[0]+")"));return p+(t?`<div class="mini" data-mini="${esc(t.id)}">${miniBody(t)}</div>`:"");}).join("");}
+function miniBody(t){const st=miniSt(t.id),n=Object.keys(st.ans).length,N=t.questions.length,c=t.questions.filter((q,i)=>st.ans[i]===q.answer).length;
+  const h=[`<div class="minibox"><button class="minih" data-mtog="${esc(t.id)}" aria-expanded="${!!st.open}"><b>${esc(t.title)}</b><span class="badge">${n===N?`${c}/${N} doğru`:n?`${n}/${N} çözüldü`:N+" soru"}</span><span class="chev">▾</span></button>`];
+  if(st.open){h.push(`<div class="minib">`);
+    t.questions.forEach((q,i)=>{const a=st.ans[i],k=t.id+"_"+i;
+      h.push(`<div class="q inkarea" data-ink="L:${esc(k)}"><p class="qt">${i+1}. <span data-ck="q${k}"${isEn(q.q)?' lang="en"':""}>${isEn(q.q)?tokenize(q.q,new Set()):esc(q.q)}</span></p><div class="opts">${q.options.map((o,oi)=>`<button class="opt${a===undefined?"":oi===q.answer?" right":oi===a?" wrong":""}" data-mq="${esc(t.id)}" data-qi="${i}" data-oi="${oi}"${a!==undefined?" disabled":""}><span class="L">${"ABCDE"[oi]})</span><span${isEn(o)?' lang="en" data-ck="o'+k+'_'+oi+'"':""}>${esc(o)}</span></button>`).join("")}</div>${a===undefined?"":(a===q.answer?`<div class="okbox">✓ Doğru. ${esc(q.explain||"")}${q.rule?`<div class="wy-rule">🔑 ${esc(q.rule)}</div>`:""}</div>`:wrongBlock(q,a))+fullBlock(q,k)}</div>`);});
+    if(n===N)h.push(`<p class="score">${c===N?"Hepsi doğru, sonraki konuya geçebilirsin. 👏":`${N} sorudan ${c} doğru.${c<N-1?" Yukarıdaki kurala bir daha bakıp tekrar dene.":""}`}</p><div class="row"><button class="btn small" data-mre="${esc(t.id)}">Baştan çöz</button></div>`);
+    h.push(`</div>`);}
+  h.push(`</div>`);return h.join("");}
+function miniRefresh(id){const el=document.querySelector(`#prog [data-mini="${id}"]`),f=findTestReal(id);if(!el||!f)return;el.innerHTML=miniBody(f.t);initInk(el);const p=el.closest("[data-ink]");if(p)inkRedraw(p);}
+function miniClick(e){const g=e.target.closest("[data-mtog]");if(g){const st=miniSt(g.dataset.mtog);st.open=!st.open;save();miniRefresh(g.dataset.mtog);return true;}
+  const r=e.target.closest("[data-mre]");if(r){miniSt(r.dataset.mre).ans={};save();miniRefresh(r.dataset.mre);goTo(`[data-mini="${r.dataset.mre}"]`);return true;}
+  const o=e.target.closest("[data-mq]");if(!o)return false;const id=o.dataset.mq,qi=+o.dataset.qi,oi=+o.dataset.oi,st=miniSt(id),f=findTestReal(id);
+  if(o.disabled||!f||st.ans[qi]!==undefined)return true;st.ans[qi]=oi;S.prog.solvedW[f.w.n]=(S.prog.solvedW[f.w.n]||0)+1;
+  S.prog.log.push({t:Date.now(),tid:id,qi,a:oi,ok:oi===f.t.questions[qi].answer,r:0});if(S.prog.log.length>20000)S.prog.log.splice(0,S.prog.log.length-20000);
+  save();miniRefresh(id);return true;}
 function renderLesson(el){
   const f=findLesson(progLesson);if(!f){progLesson=null;renderProg();return;}
   const {w,l}=f;const ld=!!S.prog.lessons[l.id];const ws=(l.words||[]).filter(k=>BANK[k]);
-  const h=[`<button class="back" data-pback>← Program</button>${crumb(w,l,"")}<div class="lesson tc inkarea" ${tcVar(w)} data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${l.html||""}`];
+  const h=[`<button class="back" data-pback>← Program</button>${crumb(w,l,"")}<div class="lesson tc inkarea" ${tcVar(w)} data-ink="L:${esc(l.id)}"><div class="meta"><span class="lv">${w.extra?(w.icon||"📒")+" ":"Hafta "+w.n+" · "}${esc(w.label)}</span><span>${esc(w.title)}</span></div><h2>${esc(l.title)}</h2>${withMini(l)}`];
   if(ws.length)h.push(`<section class="block"><h3>Günün kelimeleri</h3><div class="targets">${ws.map(chip).join("")}</div></section>`);
   {const st=lessonStatus(l);h.push(`<section class="block"><h3>Konu durumu</h3><p style="margin:4px 0">${st.label}${st.detail?` · <span class="hint" style="margin:0">${esc(st.detail)}</span>`:""}</p><p class="hint" style="margin:2px 0 0">Eşik: ilk çözümde hata oranı en fazla %${Math.round(ERR_MAX*100)} (200 soruda ${Math.round(200*ERR_MAX)} hata). Geçemezsen takviye testleri zorunlu olur; son ${MASTER_N} cevabında %${Math.round(MASTER_ACC*100)} doğruya ulaşınca konu geçilir.</p></section>`);}
   if((l.vocab||[]).length){const V=l.vocab;h.push(`<section class="block vocab"><h3>⭐ Yıldızlı sorularda çıkacak kelimeler (${V.length})</h3><p class="hint" style="margin:2px 0 8px">Yıldızlı testlere girmeden önce bu kelimeleri öğren: 🔤 Kelime hazırlık testleri tam bunları soruyor. Kelimeye dokununca örnek cümle açılır.</p><div class="row" style="margin-bottom:8px"><button class="btn primary" data-vcards="${esc(l.id)}">📇 Bu kelimeleri kartlarla çalış</button></div><div class="vgrid">${V.map(v=>`<details class="vitem"><summary><b lang="en">${esc(v.w)}</b> <span class="hint" style="margin:0">(${esc(v.pos)})</span> — ${esc(v.tr)}</summary><p lang="en" style="margin:6px 0 2px">${esc(v.ex).replace(/\[([^\]]+)\]/,"<mark>$1</mark>")}</p><p class="hint" style="margin:0">${esc(v.extr)}</p></details>`).join("")}</div></section>`);}
@@ -984,20 +1008,27 @@ function inkPage(){return progRun?"T:"+progRun.id+":":progLesson?"L:"+progLesson
 function initInk(root){for(const el of root.querySelectorAll("[data-ink]")){if(!el.querySelector(":scope>canvas.ink")){const cv=document.createElement("canvas");cv.className="ink";el.appendChild(cv);}inkRedraw(el);if(inkRO)inkRO.observe(el);}}
 function inkStyle(ctx,s){ctx.lineCap="round";ctx.lineJoin="round";
   if(s.c==="hl"){ctx.strokeStyle="rgba(250,204,21,.42)";ctx.lineWidth=s.w*4+6;ctx.lineCap="butt";}else{ctx.strokeStyle=s.c;ctx.lineWidth=s.w;}}
+/* ders sayfasındaki notlar mini testler yokmuş gibi saklanır; çizerken üstteki mini testlerin boyu kadar kaydırılır */
+function inkGaps(el){const ms=[...el.querySelectorAll(":scope>.mini")];if(!ms.length)return [];const key=el.clientWidth+"x"+el.clientHeight;if(el._gk===key)return el._gaps;
+  const nx=ms.map(m=>m.nextElementSibling),top=()=>{const t=el.getBoundingClientRect().top;return nx.map(n=>n?n.getBoundingClientRect().top-t:0);};
+  const a=top(),mt=ms.map(m=>m.offsetTop);ms.forEach(m=>m.style.display="none");const b=top();ms.forEach(m=>m.style.display="");
+  el._gk=key;return el._gaps=ms.map((m,i)=>({y:b[i],s:mt[i],d:a[i]-b[i]}));}
+function inkOff(el,y,scr){let d=0;for(const g of inkGaps(el))if(y>=(scr?g.s:g.y-12))d=g.d;return d;}
 function inkPath(ctx,s){const p=s.p;if(!p.length)return;inkStyle(ctx,s);ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);
   if(p.length===1)ctx.lineTo(p[0][0]+.1,p[0][1]+.1);else for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();}
-function inkRedraw(el){const cv=el&&el.querySelector(":scope>canvas.ink");if(!cv)return;const dpr=window.devicePixelRatio||1;const w=el.clientWidth,h=el.clientHeight;
+function inkRedraw(el){const cv=el&&el.querySelector(":scope>canvas.ink");if(!cv)return;const w=el.clientWidth,h=el.clientHeight;const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(16e6/Math.max(1,w*h)));/* iPad tuval sınırı */
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const ctx=cv.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);
-  for(const s of S.prog.ink[el.dataset.ink]||[])inkPath(ctx,s);if(inkDraw&&inkDraw.el===el&&inkDraw.s)inkPath(ctx,inkDraw.s);}
-function inkPt(el,e){const r=el.getBoundingClientRect();return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10];}
+  const put=s=>{const o=s.p.length?inkOff(el,s.p[0][1],false):0;if(!o){inkPath(ctx,s);return;}ctx.save();ctx.translate(0,o);inkPath(ctx,s);ctx.restore();};
+  for(const s of S.prog.ink[el.dataset.ink]||[])put(s);if(inkDraw&&inkDraw.el===el&&inkDraw.s)put(inkDraw.s);}
+function inkPt(el,e){const r=el.getBoundingClientRect();const y=e.clientY-r.top;const o=inkDraw&&inkDraw.el===el&&!inkDraw.erase?inkDraw.off:inkOff(el,y,true);return [Math.round((e.clientX-r.left)*10)/10,Math.round((y-o)*10)/10];}
 function inkErase(el,pt){const k=el.dataset.ink;const arr=S.prog.ink[k];if(!arr)return false;const n=arr.length;
   S.prog.ink[k]=arr.filter(s=>!s.p.some(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<Math.max(12,s.w*2)));if(!S.prog.ink[k].length)delete S.prog.ink[k];return (S.prog.ink[k]||[]).length!==n;}
 document.addEventListener("pointerdown",e=>{
   if(!inkOn()||(e.pointerType!=="pen"&&e.pointerType!=="mouse"))return;if(e.pointerType==="mouse"&&e.button!==0)return;
   const el=e.target.closest&&e.target.closest("#prog [data-ink]");if(!el)return;
   e.preventDefault();hidePop();const pt=inkPt(el,e);
-  inkDraw={el,erase:S.ink.tool==="erase",s:S.ink.tool==="erase"?null:{c:S.ink.c,w:S.ink.w,p:[pt]}};
+  inkDraw={el,off:inkOff(el,e.clientY-el.getBoundingClientRect().top,true),erase:S.ink.tool==="erase",s:S.ink.tool==="erase"?null:{c:S.ink.c,w:S.ink.w,p:[pt]}};
   if(inkDraw.erase){if(inkErase(el,pt))inkRedraw(el);}else inkRedraw(el);
 },{capture:true,passive:false});
 document.addEventListener("pointermove",e=>{if(!inkDraw)return;e.preventDefault();const el=inkDraw.el;const pt=inkPt(el,e);
@@ -1253,7 +1284,7 @@ function importText(txt){
       for(const k in d.words||{})if(!S.words[k]||d.words[k]==="known")S.words[k]=d.words[k];
       Object.assign(S.readIds,d.readIds||{});Object.assign(S.scores,d.scores||{});Object.assign(S.imported,d.imported||{});Object.assign(S.dict,d.dict||{});
       if(Array.isArray(d.sents))for(const x of d.sents)if(x&&x.id&&!S.sents.some(y=>y.id===x.id))S.sents.push(x);
-      if(d.prog&&typeof d.prog==="object"){for(const k of ["lessons","tests","weeks","ink"])Object.assign(S.prog[k],d.prog[k]||{});
+      if(d.prog&&typeof d.prog==="object"){S.prog.mini=S.prog.mini||{};for(const k of ["lessons","tests","weeks","ink","mini"])Object.assign(S.prog[k],d.prog[k]||{});
         for(const k in d.prog.solvedW||{})S.prog.solvedW[k]=Math.max(S.prog.solvedW[k]||0,d.prog.solvedW[k]);
         for(const k of ["unk","unkForms","exp","rem","review","ready"])if(d.prog[k]&&typeof d.prog[k]==="object")for(const x in d.prog[k])if(!S.prog[k][x])S.prog[k][x]=d.prog[k][x];
         for(const day in d.prog.time||{}){const a=S.prog.time[day]||{},b=d.prog.time[day]||{};const m={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))m[k]=Math.max(a[k]||0,b[k]||0);S.prog.time[day]=m;}
@@ -1294,6 +1325,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-tadd]")){const v=prompt("Uygulama dışında (ör. Claude ile ders) kaç dakika çalıştın? Eksi değer düşer.","30");const m=parseInt(v,10);
     if(m&&Math.abs(m)<=600){const cur=daySec(todayStr());const sec=Math.max(-cur,m*60);addTime(sec,"manual");save();renderTimer();$("#ptime").innerHTML=timeBox();}return;}
   /* program */
+  if(miniClick(e))return;
   const pto=e.target.closest("[data-pt]");if(pto){if(!pto.disabled)answerPT(+pto.dataset.pt,+pto.dataset.oi);return;}
   if(e.target.closest("[data-continue]")){const nx=nextStep();if(!nx)return;if(nx.kind==="lesson"){progLesson=nx.l.id;renderProg();window.scrollTo(0,0);}else{progLesson=nx.l.id;startTest(nx.t.id,false);}return;}
   const wkb=e.target.closest("[data-wk]");if(wkb){const n=+wkb.dataset.wk;const cw=curWeek();const open=S.prog.openWk||(cw&&cw.n);S.prog.openWk=open===n?-1:n;save();renderProg();goTo(`[data-wkc="${n}"]`);return;}
